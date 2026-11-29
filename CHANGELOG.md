@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to Feder4Mac are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] – 2026-11-29
+
+First release: the native macOS version of [Feder](https://github.com/netlusche/Feder), with the features of Feder 1.1.0.
+
+### Added
+- **Editor** with Markdown highlighting in a narrow column, list continuation (`-`, `1.`, `> `, task lists), find, zoom and statistics (line, column, words, characters, reading time; compact in narrow windows).
+- **Formatting bar** in three groups (text, structure, insert) and a Format menu with the shortcuts of Feder, using ⌘ instead of Ctrl.
+- **Live preview** with editor-only, split and preview-only views, scroll sync with the editor, local images, tables, task lists, footnotes and code blocks, dark mode.
+- **Focus mode** (⌘D): only the current sentence stays bright, typewriter scrolling.
+- **Hemingway mode** (⇧⌘H): deleting, cutting, overwriting, drag and drop within the text and undo are disabled.
+- **Export** to PDF (A4, via WebKit) and HTML, and to Word and OpenDocument through pandoc from Homebrew (optional).
+- **English and German** following the system language, with proper plurals.
+- **Introduction** on the first launch and from Help → Show Introduction.
+- Light and dark mode, full screen, tabs and the usual macOS document handling.
+- Release build as a DMG (`tools/build-release.sh`), locally signed.
+
+### Differences from Feder for Linux
+- No separate Markdown export; use File → Duplicate or Save As.
+- No language menu; the language is set per app in System Settings.
+- Images from the internet are never loaded, also not for Word and OpenDocument export.
+- Quote is ⌘' (⇧⌘Q logs out on macOS), switch view is ⌥⌘P (⌘P is Print), full screen is ⌃⌘F.
+
+[1.0.0]: https://github.com/netlusche/Feder4Mac/releases/tag/v1.0.0
