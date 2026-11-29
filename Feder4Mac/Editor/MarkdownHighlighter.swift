@@ -182,26 +182,28 @@ final class MarkdownHighlighter: NSObject, NSTextStorageDelegate {
 
     // MARK: Fences
 
+    /// Finds fenced code blocks with one regular expression pass over the whole text
+    /// (no per-line string objects), so it stays fast for documents of 100+ pages.
+    /// A fence opens with ``` or ~~~ (up to three spaces indented) and closes with a line of
+    /// the same character and nothing else; an unclosed fence runs to the end.
     static func findFences(in string: NSString) -> [NSRange] {
         var result: [NSRange] = []
         var openStart: Int?
-        var openMarker = ""
-        string.enumerateSubstrings(in: NSRange(location: 0, length: string.length),
-                                   options: .byLines) { line, lineRange, enclosing, _ in
-            guard let line else { return }
-            let trimmed = line.drop { $0 == " " }
-            guard line.count - trimmed.count <= 3 else { return }
-            let marker = trimmed.hasPrefix("```") ? "```" : (trimmed.hasPrefix("~~~") ? "~~~" : "")
-            guard !marker.isEmpty else { return }
+        var openCharacter: unichar = 0
+        let text = string as String
+        for match in fenceCandidate.matches(in: text, range: NSRange(location: 0, length: string.length)) {
+            let marker = match.range(at: 1)
+            let character = string.character(at: marker.location)
             if let start = openStart {
-                if marker == openMarker, trimmed.drop(while: { String($0) == String(marker.first!) })
-                    .allSatisfy({ $0 == " " }) {
-                    result.append(NSRange(location: start, length: NSMaxRange(enclosing) - start))
-                    openStart = nil
-                }
+                let rest = string.substring(with: match.range(at: 2))
+                guard character == openCharacter, rest.allSatisfy({ $0 == " " }) else { continue }
+                var end = NSMaxRange(match.range)
+                if end < string.length, string.character(at: end) == 0x0A { end += 1 }
+                result.append(NSRange(location: start, length: end - start))
+                openStart = nil
             } else {
-                openStart = lineRange.location
-                openMarker = marker
+                openStart = match.range.location
+                openCharacter = character
             }
         }
         if let start = openStart {
@@ -209,6 +211,9 @@ final class MarkdownHighlighter: NSObject, NSTextStorageDelegate {
         }
         return result
     }
+
+    private static let fenceCandidate = try! NSRegularExpression(pattern: #"^ {0,3}(`{3,}|~{3,})([^\n]*)$"#,
+                                                                 options: [.anchorsMatchLines])
 
     // MARK: Patterns
 
