@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds Feder4Mac for release and packs it into dist/Feder4Mac-<version>.dmg.
-# Locally signed (ad hoc), Apple Silicon only, no paid developer account needed.
+# Universal binary (Apple silicon and Intel), locally signed (ad hoc), no paid developer account needed.
 # Usage (from anywhere):  tools/build-release.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,9 +15,14 @@ echo "Building Feder4Mac $VERSION …"
 
 rm -rf "$BUILD_DIR"
 xcodebuild -quiet -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
-    -derivedDataPath "$BUILD_DIR" -destination 'platform=macOS' build
+    -derivedDataPath "$BUILD_DIR" -destination 'generic/platform=macOS' build
 
 APP="$BUILD_DIR/Build/Products/Release/Feder4Mac.app"
+ARCHS_FOUND=$(lipo -archs "$APP/Contents/MacOS/Feder4Mac")
+for arch in arm64 x86_64; do
+    [[ " $ARCHS_FOUND " == *" $arch "* ]] || { echo "Missing architecture $arch (found: $ARCHS_FOUND)" >&2; exit 1; }
+done
+echo "Architectures: $ARCHS_FOUND"
 codesign --verify --deep --strict "$APP"
 echo "Signature OK ($(codesign -dv "$APP" 2>&1 | awk -F= '/^Signature/ { print $2 }'))"
 

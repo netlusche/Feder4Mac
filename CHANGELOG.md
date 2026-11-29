@@ -17,7 +17,7 @@ First release: the native macOS version of [Feder](https://github.com/netlusche/
 - **English and German** following the system language, with proper plurals.
 - **Introduction** on the first launch and from Help → Show Introduction.
 - Light and dark mode, full screen, tabs and the usual macOS document handling.
-- Release build as a DMG (`tools/build-release.sh`), locally signed.
+- Universal binary for Apple silicon and Intel; release build as a DMG (`tools/build-release.sh`), locally signed.
 
 ### Differences from Feder for Linux
 - No separate Markdown export; use File → Duplicate or Save As.

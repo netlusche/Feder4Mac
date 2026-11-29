@@ -18,7 +18,7 @@
   <img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-2ec27e">
   <img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3584e4">
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-555?logo=apple&logoColor=white">
-  <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-arm64-555">
+  <img alt="Universal" src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%7C%20Intel-555">
   <img alt="Swift und SwiftUI" src="https://img.shields.io/badge/Swift-SwiftUI-f05138?logo=swift&logoColor=white">
   <img alt="Sprachen Deutsch und Englisch" src="https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-6b7280">
 </p>
@@ -102,7 +102,7 @@ Deutsch und Englisch, nach Systemsprache, Englisch als Rückfall. Einzahl und Me
 ## Voraussetzungen
 
 - **macOS 14 Sonoma** oder neuer
-- **Mac mit Apple Silicon** (M1 oder neuer). Intel-Macs werden nicht unterstützt.
+- **Mac mit Apple Silicon oder Intel** (Universal Binary). Die Intel-Variante ist unter Rosetta getestet, nicht auf echter Intel-Hardware.
 - Optional für Word und OpenDocument: **pandoc**, am einfachsten über [Homebrew](https://brew.sh):
   ```bash
   brew install pandoc
@@ -253,7 +253,7 @@ Feder4Mac/
 
 ## Bekannte Grenzen
 
-- **Nur Apple Silicon:** Intel-Macs werden nicht unterstützt.
+- **Intel ungetestet auf echter Hardware:** Die Intel-Variante wurde nur unter Rosetta geprüft.
 - **Nicht notarisiert:** Beim ersten Start ist ein Schritt in den Systemeinstellungen nötig, siehe [Gatekeeper](#erster-start-gatekeeper).
 - **Keine Farben in Codeblöcken** der Vorschau und des PDFs. Unter Linux färbt pandoc den Code ein.
 - **Seitenumbrüche im PDF:** Eine Überschrift kann allein unten auf einer Seite stehen, weil WebKit die Regel „kein Umbruch nach Überschriften“ nicht zuverlässig beachtet. Unter Linux ist das ebenso.

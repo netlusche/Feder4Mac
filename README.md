@@ -18,7 +18,7 @@
   <img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-2ec27e">
   <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-3584e4">
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-555?logo=apple&logoColor=white">
-  <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-arm64-555">
+  <img alt="Universal" src="https://img.shields.io/badge/Universal-Apple%20silicon%20%7C%20Intel-555">
   <img alt="Swift and SwiftUI" src="https://img.shields.io/badge/Swift-SwiftUI-f05138?logo=swift&logoColor=white">
   <img alt="Languages English and German" src="https://img.shields.io/badge/Languages-EN%20%7C%20DE-6b7280">
 </p>
@@ -102,7 +102,7 @@ English and German, following the system language, with English as the fallback.
 ## Requirements
 
 - **macOS 14 Sonoma** or later
-- **Mac with Apple silicon** (M1 or later). Intel Macs are not supported.
+- **Mac with Apple silicon or Intel** (universal binary). The Intel version is tested under Rosetta, not on real Intel hardware.
 - Optional for Word and OpenDocument: **pandoc**, easiest through [Homebrew](https://brew.sh):
   ```bash
   brew install pandoc
@@ -253,7 +253,7 @@ Feder4Mac/
 
 ## Known limitations
 
-- **Apple silicon only:** Intel Macs are not supported.
+- **Intel not tested on real hardware:** the Intel version was only checked under Rosetta.
 - **Not notarised:** the first launch needs one step in System Settings, see [Gatekeeper](#first-launch-gatekeeper).
 - **No colours in code blocks** in the preview and the PDF. On Linux, pandoc colours the code.
 - **Page breaks in the PDF:** a heading can end up alone at the bottom of a page, because WebKit does not reliably honour “no break after headings”. The same happens on Linux.
