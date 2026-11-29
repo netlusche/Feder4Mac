@@ -2,12 +2,15 @@ import SwiftUI
 
 /// Menu bar layout following macOS conventions.
 ///
-/// In stage 1 the Feder-specific items are visible but disabled, so the menu
-/// structure and shortcuts can be reviewed. They get wired up in later stages:
-/// Format (stage 2), View (stages 3 and 4), Export (stage 5), Help (stage 6).
+/// Format and zoom act on the editor of the front window (via `FocusedValues.editorModel`).
+/// Items for later stages stay visible but disabled: view modes and focus/Hemingway
+/// (stages 3 and 4), Export (stage 5), Introduction (stage 6).
 /// Full screen (⌃⌘F) comes from the system View menu.
 struct FederCommands: Commands {
     var body: some Commands {
+        // Edit ▸ Find, Spelling, Substitutions … (standard text editing menus)
+        TextEditingCommands()
+
         // File ▸ Export
         CommandGroup(after: .saveItem) {
             Menu("Export") {
@@ -24,13 +27,11 @@ struct FederCommands: Commands {
         // Format
         CommandMenu("Format") {
             FormatMenuItems()
-                .disabled(true)
         }
 
         // View
         CommandGroup(before: .toolbar) {
             ViewMenuItems()
-                .disabled(true)
         }
 
         // Help
@@ -42,52 +43,59 @@ struct FederCommands: Commands {
 }
 
 private struct FormatMenuItems: View {
+    @FocusedValue(\.editorModel) private var editor
+
     var body: some View {
         Group {
-            Button("Bold") {}
-                .keyboardShortcut("b")
-            Button("Italic") {}
-                .keyboardShortcut("i")
-            Button("Strikethrough") {}
-                .keyboardShortcut("x", modifiers: [.command, .shift])
-            Button("Inline Code") {}
-                .keyboardShortcut("c", modifiers: [.command, .shift])
+            Group {
+                Button("Bold") { editor?.bold() }
+                    .keyboardShortcut("b")
+                Button("Italic") { editor?.italic() }
+                    .keyboardShortcut("i")
+                Button("Strikethrough") { editor?.strikethrough() }
+                    .keyboardShortcut("x", modifiers: [.command, .shift])
+                Button("Inline Code") { editor?.inlineCode() }
+                    .keyboardShortcut("c", modifiers: [.command, .shift])
+            }
+            Divider()
+            Group {
+                Button("Heading 1") { editor?.heading(1) }
+                    .keyboardShortcut("1")
+                Button("Heading 2") { editor?.heading(2) }
+                    .keyboardShortcut("2")
+                Button("Heading 3") { editor?.heading(3) }
+                    .keyboardShortcut("3")
+            }
+            Divider()
+            Group {
+                Button("Bulleted List") { editor?.bulletList() }
+                    .keyboardShortcut("l", modifiers: [.command, .shift])
+                Button("Numbered List") { editor?.numberedList() }
+                    .keyboardShortcut("n", modifiers: [.command, .shift])
+                Button("Task List") { editor?.taskList() }
+                    .keyboardShortcut("o", modifiers: [.command, .shift])
+                Button("Quote") { editor?.quote() }
+                    .keyboardShortcut("'")
+            }
+            Divider()
+            Group {
+                Button("Link") { editor?.link() }
+                    .keyboardShortcut("k")
+                Button("Image…") { editor?.chooseImage() }
+                    .keyboardShortcut("i", modifiers: [.command, .shift])
+                Button("Table") { editor?.table() }
+                    .keyboardShortcut("t", modifiers: [.command, .shift])
+                Button("Code Block") { editor?.codeBlock() }
+                    .keyboardShortcut("c", modifiers: [.command, .option])
+            }
         }
-        Divider()
-        Group {
-            Button("Heading 1") {}
-                .keyboardShortcut("1")
-            Button("Heading 2") {}
-                .keyboardShortcut("2")
-            Button("Heading 3") {}
-                .keyboardShortcut("3")
-        }
-        Divider()
-        Group {
-            Button("Bulleted List") {}
-                .keyboardShortcut("l", modifiers: [.command, .shift])
-            Button("Numbered List") {}
-                .keyboardShortcut("n", modifiers: [.command, .shift])
-            Button("Task List") {}
-                .keyboardShortcut("o", modifiers: [.command, .shift])
-            Button("Quote") {}
-                .keyboardShortcut("'")
-        }
-        Divider()
-        Group {
-            Button("Link") {}
-                .keyboardShortcut("k")
-            Button("Image…") {}
-                .keyboardShortcut("i", modifiers: [.command, .shift])
-            Button("Table") {}
-                .keyboardShortcut("t", modifiers: [.command, .shift])
-            Button("Code Block") {}
-                .keyboardShortcut("c", modifiers: [.command, .option])
-        }
+        .disabled(editor == nil)
     }
 }
 
 private struct ViewMenuItems: View {
+    @FocusedValue(\.editorModel) private var editor
+
     var body: some View {
         Group {
             Button("Editor Only") {}
@@ -100,14 +108,18 @@ private struct ViewMenuItems: View {
                 .keyboardShortcut("d")
             Button("Hemingway Mode") {}
                 .keyboardShortcut("h", modifiers: [.command, .shift])
-            Divider()
-            Button("Zoom In") {}
-                .keyboardShortcut("+")
-            Button("Zoom Out") {}
-                .keyboardShortcut("-")
-            Button("Actual Size") {}
-                .keyboardShortcut("0")
-            Divider()
         }
+        .disabled(true)
+        Divider()
+        Group {
+            Button("Zoom In") { editor?.zoom(1) }
+                .keyboardShortcut("+")
+            Button("Zoom Out") { editor?.zoom(-1) }
+                .keyboardShortcut("-")
+            Button("Actual Size") { editor?.zoom(0) }
+                .keyboardShortcut("0")
+        }
+        .disabled(editor == nil)
+        Divider()
     }
 }
