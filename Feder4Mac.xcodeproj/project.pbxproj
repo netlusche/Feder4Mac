@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F4D000000000000000000070 /* cmark-gfm in Frameworks */ = {isa = PBXBuildFile; productRef = F4D000000000000000000072 /* cmark-gfm */; };
+		F4D000000000000000000071 /* cmark-gfm-extensions in Frameworks */ = {isa = PBXBuildFile; productRef = F4D000000000000000000073 /* cmark-gfm-extensions */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		F4D000000000000000000010 /* Feder4Mac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Feder4Mac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +41,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F4D000000000000000000070 /* cmark-gfm in Frameworks */,
+				F4D000000000000000000071 /* cmark-gfm-extensions in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +85,8 @@
 			);
 			name = Feder4Mac;
 			packageProductDependencies = (
+				F4D000000000000000000072 /* cmark-gfm */,
+				F4D000000000000000000073 /* cmark-gfm-extensions */,
 			);
 			productName = Feder4Mac;
 			productReference = F4D000000000000000000010 /* Feder4Mac.app */;
@@ -108,6 +117,9 @@
 			);
 			mainGroup = F4D000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F4D000000000000000000074 /* XCRemoteSwiftPackageReference "swift-cmark" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F4D000000000000000000011 /* Products */;
 			projectDirPath = "";
@@ -279,6 +291,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F4D000000000000000000074 /* XCRemoteSwiftPackageReference "swift-cmark" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/swiftlang/swift-cmark.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.9.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F4D000000000000000000072 /* cmark-gfm */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F4D000000000000000000074 /* XCRemoteSwiftPackageReference "swift-cmark" */;
+			productName = "cmark-gfm";
+		};
+		F4D000000000000000000073 /* cmark-gfm-extensions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F4D000000000000000000074 /* XCRemoteSwiftPackageReference "swift-cmark" */;
+			productName = "cmark-gfm-extensions";
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F4D000000000000000000002 /* Project object */;
 }

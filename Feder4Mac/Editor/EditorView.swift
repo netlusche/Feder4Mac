@@ -25,6 +25,15 @@ struct EditorView: NSViewRepresentable {
         scrollView.backgroundColor = .textBackgroundColor
         scrollView.documentView = textView
 
+        // Follow scrolling so the preview can keep up.
+        scrollView.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.editorScrolled(_:)),
+                                               name: NSView.boundsDidChangeNotification, object: scrollView.contentView)
+        // Window resizes and view mode changes reflow both sides; sync again afterwards.
+        textView.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.editorResized(_:)),
+                                               name: NSView.frameDidChangeNotification, object: textView)
+
         model.attach(textView)
         DispatchQueue.main.async {
             textView.window?.makeFirstResponder(textView)
@@ -73,6 +82,14 @@ struct EditorView: NSViewRepresentable {
 
         func textViewDidChangeSelection(_ notification: Notification) {
             parent.model.selectionDidChange()
+        }
+
+        @objc func editorScrolled(_ notification: Notification) {
+            parent.model.editorDidScroll()
+        }
+
+        @objc func editorResized(_ notification: Notification) {
+            parent.model.scheduleScrollSync()
         }
     }
 }

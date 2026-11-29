@@ -14,6 +14,39 @@ final class EditorModel {
 
     @ObservationIgnored weak var textView: MarkdownTextView?
     @ObservationIgnored var documentURL: URL?
+    /// Called when the editor scrolls; the preview follows.
+    @ObservationIgnored var onScroll: ((EditorScrollPosition) -> Void)?
+
+    /// Editor only, split or preview only. Remembered for new windows.
+    var viewMode: ViewMode = ViewMode.stored {
+        didSet { UserDefaults.standard.set(viewMode.rawValue, forKey: ViewMode.storageKey) }
+    }
+
+    func cycleViewMode() {
+        viewMode = viewMode.next
+    }
+
+    func focusEditor() {
+        guard let textView else { return }
+        textView.window?.makeFirstResponder(textView)
+    }
+
+    @ObservationIgnored private var syncTask: Task<Void, Never>?
+
+    /// Syncs the preview once layout has settled (after resizes and view mode changes).
+    func scheduleScrollSync() {
+        syncTask?.cancel()
+        syncTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            self?.editorDidScroll()
+        }
+    }
+
+    func editorDidScroll() {
+        guard let position = textView?.scrollPosition() else { return }
+        onScroll?(position)
+    }
 
     private(set) var line = 1
     private(set) var column = 1

@@ -4,12 +4,18 @@ struct ContentView: View {
     @Binding var document: MarkdownDocument
     let fileURL: URL?
     @State private var model = EditorModel()
+    @State private var preview = PreviewModel()
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: 0) {
-            EditorView(text: $document.text, model: model)
+            SplitLayout(mode: model.viewMode) {
+                EditorView(text: $document.text, model: model)
+            } trailing: {
+                PreviewView(model: preview)
+            }
             Divider()
-            BottomBar(model: model)
+            BottomBar(model: model, showFormatting: model.viewMode != .preview)
         }
         .overlay(alignment: .bottom) {
             if let message = model.toast {
@@ -18,10 +24,36 @@ struct ContentView: View {
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                ViewModePicker(mode: $model.viewMode)
+            }
+        }
         .frame(minWidth: 480, minHeight: 320)
         .focusedSceneValue(\.editorModel, model)
+        .onAppear {
+            model.onScroll = { [preview] position in preview.sync(position) }
+        }
         .onChange(of: fileURL, initial: true) { _, url in
             model.documentURL = url
+            preview.setDocumentURL(url)
+        }
+        .onChange(of: colorScheme, initial: true) { _, scheme in
+            preview.setDark(scheme == .dark)
+        }
+        .onChange(of: document.text, initial: true) { _, text in
+            preview.update(markdown: text)
+        }
+        .onChange(of: model.viewMode, initial: true) { _, mode in
+            preview.setVisible(mode != .editor)
+            model.scheduleScrollSync()
+            DispatchQueue.main.async {
+                if mode == .preview {
+                    preview.webView.window?.makeFirstResponder(preview.webView)
+                } else {
+                    model.focusEditor()
+                }
+            }
         }
     }
 }

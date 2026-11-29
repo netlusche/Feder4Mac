@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Menu bar layout following macOS conventions.
 ///
-/// Format and zoom act on the editor of the front window (via `FocusedValues.editorModel`).
-/// Items for later stages stay visible but disabled: view modes and focus/Hemingway
-/// (stages 3 and 4), Export (stage 5), Introduction (stage 6).
+/// Format, view mode and zoom act on the front window (via `FocusedValues.editorModel`).
+/// Items for later stages stay visible but disabled: focus/Hemingway (stage 4),
+/// Export (stage 5), Introduction (stage 6).
 /// Full screen (⌃⌘F) comes from the system View menu.
 struct FederCommands: Commands {
     var body: some Commands {
@@ -89,7 +89,7 @@ private struct FormatMenuItems: View {
                     .keyboardShortcut("c", modifiers: [.command, .option])
             }
         }
-        .disabled(editor == nil)
+        .disabled(editor == nil || editor?.viewMode == .preview)
     }
 }
 
@@ -98,12 +98,22 @@ private struct ViewMenuItems: View {
 
     var body: some View {
         Group {
-            Button("Editor Only") {}
-            Button("Split View") {}
-            Button("Preview Only") {}
-            Button("Switch View") {}
+            Picker(String(localized: "View"), selection: Binding(
+                get: { editor?.viewMode ?? .split },
+                set: { editor?.viewMode = $0 }
+            )) {
+                ForEach(ViewMode.allCases) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            Button("Switch View") { editor?.cycleViewMode() }
                 .keyboardShortcut("p", modifiers: [.command, .option])
-            Divider()
+        }
+        .disabled(editor == nil)
+        Divider()
+        Group {
             Button("Focus Mode") {}
                 .keyboardShortcut("d")
             Button("Hemingway Mode") {}

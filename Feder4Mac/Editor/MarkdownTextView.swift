@@ -90,6 +90,28 @@ final class MarkdownTextView: NSTextView {
         }
     }
 
+    // MARK: Scroll position
+
+    /// The top visible source line and how far into it the view is scrolled.
+    func scrollPosition() -> EditorScrollPosition? {
+        guard let layoutManager, let textContainer else { return nil }
+        // Visible part of the text, in the text view's own coordinates.
+        let visible = visibleRect
+        let atTop = visible.minY <= 1
+        let atBottom = visible.maxY >= bounds.height - 1
+        let y = max(0, visible.minY - textContainerOrigin.y)
+
+        let string = self.string as NSString
+        let glyph = layoutManager.glyphIndex(for: NSPoint(x: 0, y: y), in: textContainer)
+        let character = min(layoutManager.characterIndexForGlyph(at: glyph), string.length)
+        let lineRange = string.lineRange(for: NSRange(location: character, length: 0))
+        let glyphs = layoutManager.glyphRange(forCharacterRange: lineRange, actualCharacterRange: nil)
+        let rect = layoutManager.boundingRect(forGlyphRange: glyphs, in: textContainer)
+        let fraction = rect.height > 0 ? min(1, max(0, (y - rect.minY) / rect.height)) : 0
+        let line = string.substring(to: lineRange.location).utf8.reduce(1) { $1 == 0x0A ? $0 + 1 : $0 }
+        return EditorScrollPosition(line: line, fraction: Double(fraction), atTop: atTop, atBottom: atBottom && !atTop)
+    }
+
     // MARK: Typing
 
     override func insertNewline(_ sender: Any?) {

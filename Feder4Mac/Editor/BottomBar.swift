@@ -6,6 +6,7 @@ import SwiftUI
 /// 0 = everything, 1 = compact statistics (click to cycle), 2 = also without the insert group and position.
 struct BottomBar: View {
     let model: EditorModel
+    var showFormatting = true
     @State private var width: CGFloat = 1000
 
     private var level: Int {
@@ -14,7 +15,9 @@ struct BottomBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            FormatButtons(model: model, showInsertGroup: level < 2)
+            if showFormatting {
+                FormatButtons(model: model, showInsertGroup: level < 2)
+            }
             Spacer(minLength: 12)
             StatusInfo(model: model, compact: level >= 1, showPosition: level < 2)
         }

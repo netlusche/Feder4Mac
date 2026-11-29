@@ -1,0 +1,3 @@
+/* Feder4Mac additions to the shared preview.css. Not part of Feder for Linux.
+   WebKit on macOS falls back to Courier for "monospace"; use the system mono font instead. */
+code { font-family: ui-monospace, "SF Mono", "IBM Plex Mono", Menlo, monospace; }
