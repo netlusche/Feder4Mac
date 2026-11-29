@@ -116,22 +116,27 @@ English and German, following the system language, with English as the fallback.
 
 ## First launch: Gatekeeper
 
-Feder4Mac is signed but not notarised by Apple, which would require a paid Apple Developer account. That is why macOS blocks the first launch of a downloaded copy and says that Apple could not check the app for malicious software.
+Feder4Mac is signed but not notarised by Apple, which would require a paid Apple Developer account. That is why macOS blocks the first launch of a downloaded copy and says that Apple could not check the app for malicious software. The old “right-click → Open” trick no longer exists since macOS 15. Instead:
 
-**Since macOS 15 Sequoia** the old “right-click → Open” trick no longer works for this. Instead:
+1. Launch Feder4Mac from **Applications**. When the warning appears, click **Done**.
+2. Open **System Settings → Privacy & Security** and scroll all the way down to **Security**.
+3. Next to “Feder4Mac was blocked …” click **Open Anyway**.
+4. macOS launches Feder4Mac again and asks once more. Click **Open Anyway** again.
+5. Confirm with your **password or Touch ID**. Feder4Mac starts, and from now on it opens normally.
 
-1. Launch Feder4Mac once. When the warning appears, click **Done**.
-2. Open **System Settings → Privacy & Security** and scroll down.
-3. Next to “Feder4Mac was blocked …” click **Open Anyway** and confirm with your password or Touch ID.
-4. From now on Feder4Mac starts normally.
+**If Feder4Mac then only bounces in the Dock:** the password or Touch ID prompt was not completed, for example because the window was hidden behind another one. macOS then stays stuck in that state. To get out of it:
 
-Alternatively in Terminal, if you know what you are doing:
+1. Right-click the icon in the Dock, hold ⌥ and choose **Force Quit**.
+2. Move Feder4Mac from **Applications** to the Bin and restart your Mac.
+3. Install it again and repeat the steps above.
+
+**Alternative in Terminal**, if you know what you are doing: remove the “downloaded from the internet” mark **before** you open the DMG:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/Feder4Mac.app
+xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.0.0.dmg
 ```
 
-This removes the “downloaded from the internet” mark, after which Gatekeeper no longer checks the app.
+Gatekeeper then does not check the app, and Feder4Mac starts without asking. If you have already launched Feder4Mac once, this command alone no longer helps; follow “If Feder4Mac only bounces in the Dock” instead.
 
 ## Building from source
 

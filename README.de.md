@@ -116,22 +116,27 @@ Deutsch und Englisch, nach Systemsprache, Englisch als Rückfall. Einzahl und Me
 
 ## Erster Start: Gatekeeper
 
-Feder4Mac ist signiert, aber nicht von Apple notarisiert, denn dafür wäre ein kostenpflichtiger Apple-Developer-Account nötig. Deshalb blockiert macOS den ersten Start einer heruntergeladenen Kopie mit dem Hinweis, dass Apple die App nicht auf Schadsoftware prüfen konnte.
+Feder4Mac ist signiert, aber nicht von Apple notarisiert, denn dafür wäre ein kostenpflichtiger Apple-Developer-Account nötig. Deshalb blockiert macOS den ersten Start einer heruntergeladenen Kopie mit dem Hinweis, dass Apple die App nicht auf Schadsoftware prüfen konnte. Den früheren Weg „Rechtsklick → Öffnen“ gibt es seit macOS 15 nicht mehr. So geht es:
 
-**Seit macOS 15 Sequoia** funktioniert der frühere Weg „Rechtsklick → Öffnen“ dafür nicht mehr. So geht es:
+1. Starte Feder4Mac aus **Programme**. Es erscheint die Warnung, klicke auf **Fertig**.
+2. Öffne **Systemeinstellungen → Datenschutz & Sicherheit** und scrolle ganz nach unten zum Abschnitt **Sicherheit**.
+3. Bei „Feder4Mac wurde blockiert …“ klickst du auf **Dennoch öffnen**.
+4. macOS startet Feder4Mac erneut und fragt noch einmal. Klicke wieder auf **Dennoch öffnen**.
+5. Bestätige mit **Passwort oder Touch ID**. Feder4Mac startet, und ab jetzt öffnet es ganz normal.
 
-1. Starte Feder4Mac einmal. Es erscheint die Warnung, klicke auf **Fertig**.
-2. Öffne **Systemeinstellungen → Datenschutz & Sicherheit** und scrolle nach unten.
-3. Bei „Feder4Mac wurde blockiert …“ klickst du auf **Dennoch öffnen** und bestätigst mit Passwort oder Touch ID.
-4. Ab jetzt startet Feder4Mac ganz normal.
+**Wenn Feder4Mac danach nur im Dock hüpft:** Dann wurde die Passwort- oder Touch-ID-Abfrage nicht abgeschlossen, etwa weil das Fenster hinter einem anderen lag. macOS bleibt dann in diesem Zustand stehen. So kommst du heraus:
 
-Alternativ im Terminal, wenn du weißt, was du tust:
+1. Rechtsklick auf das Symbol im Dock, ⌥ gedrückt halten, **Sofort beenden**.
+2. Feder4Mac aus **Programme** in den Papierkorb legen und den Mac neu starten.
+3. Neu installieren und die Schritte oben noch einmal gehen.
+
+**Alternative im Terminal**, wenn du weißt, was du tust: Entferne die Markierung „aus dem Internet geladen“, **bevor** du die DMG öffnest:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/Feder4Mac.app
+xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.0.0.dmg
 ```
 
-Der Befehl entfernt die Markierung „aus dem Internet geladen“. Danach prüft Gatekeeper die App nicht mehr.
+Danach prüft Gatekeeper die App nicht, und Feder4Mac startet ohne Rückfrage. Hast du Feder4Mac vorher schon einmal gestartet, hilft der Befehl allein nicht mehr; geh dann wie unter „Wenn Feder4Mac nur im Dock hüpft“ vor.
 
 ## Aus dem Quellcode bauen
 
