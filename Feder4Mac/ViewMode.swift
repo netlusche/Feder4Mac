@@ -69,11 +69,11 @@ struct SplitLayout<Leading: View, Trailing: View>: View {
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            let divider: CGFloat = mode == .split ? 1 : 0
+            let divider: CGFloat = mode == .split ? SplitDivider.width : 0
             let leadingWidth: CGFloat = switch mode {
             case .editor: width
             case .preview: 0
-            case .split: (width * ratio).rounded()
+            case .split: ((width - divider) * ratio).rounded()
             }
             HStack(spacing: 0) {
                 leading
@@ -81,30 +81,76 @@ struct SplitLayout<Leading: View, Trailing: View>: View {
                     .opacity(mode == .preview ? 0 : 1)
                     .allowsHitTesting(mode != .preview)
                 if mode == .split {
-                    Rectangle()
-                        .fill(Color(nsColor: .separatorColor))
-                        .frame(width: 1)
-                        .overlay {
-                            Color.clear
-                                .frame(width: 9)
-                                .contentShape(Rectangle())
-                                .onHover { inside in
-                                    if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
-                                }
-                                .gesture(
-                                    DragGesture(minimumDistance: 0, coordinateSpace: .named("split"))
-                                        .onChanged { value in
-                                            ratio = min(0.8, max(0.2, value.location.x / max(width, 1)))
-                                        }
-                                )
-                        }
+                    SplitDivider { delta in
+                        ratio = min(0.8, max(0.2, ratio + delta / max(width - divider, 1)))
+                    }
+                    .frame(width: divider)
                 }
                 trailing
                     .frame(width: max(0, width - leadingWidth - divider))
                     .opacity(mode == .editor ? 0 : 1)
                     .allowsHitTesting(mode != .editor)
             }
-            .coordinateSpace(name: "split")
+        }
+    }
+}
+
+/// The divider between editor and preview: a thin line in its own narrow strip.
+///
+/// It is an AppKit view so that macOS shows the resize cursor through a cursor rect;
+/// the strip does not overlap the editor or the web view, which set their own cursors.
+private struct SplitDivider: NSViewRepresentable {
+    static let width: CGFloat = 7
+    let onDrag: (CGFloat) -> Void
+
+    func makeNSView(context: Context) -> DividerView {
+        let view = DividerView()
+        view.onDrag = onDrag
+        return view
+    }
+
+    func updateNSView(_ view: DividerView, context: Context) {
+        view.onDrag = onDrag
+    }
+
+    final class DividerView: NSView {
+        var onDrag: ((CGFloat) -> Void)?
+
+        override func resetCursorRects() {
+            addCursorRect(bounds, cursor: .resizeLeftRight)
+        }
+
+        override func draw(_ dirtyRect: NSRect) {
+            NSColor.textBackgroundColor.setFill()
+            bounds.fill()
+            NSColor.separatorColor.setFill()
+            NSRect(x: floor(bounds.midX), y: bounds.minY, width: 1, height: bounds.height).fill()
+        }
+
+        override func viewDidChangeEffectiveAppearance() {
+            super.viewDidChangeEffectiveAppearance()
+            needsDisplay = true
+        }
+
+        /// Where inside the divider the drag started, so the line stays under the pointer.
+        private var grabOffset: CGFloat = 0
+
+        // Keep the resize cursor while dragging, even when the pointer runs ahead of the divider.
+        override func mouseDown(with event: NSEvent) {
+            NSCursor.resizeLeftRight.push()
+            grabOffset = convert(event.locationInWindow, from: nil).x - bounds.midX
+        }
+
+        override func mouseDragged(with event: NSEvent) {
+            // Distance from the divider's current position to the pointer, from absolute
+            // positions (event deltas are unreliable for jumps).
+            let x = convert(event.locationInWindow, from: nil).x
+            onDrag?(x - bounds.midX - grabOffset)
+        }
+
+        override func mouseUp(with event: NSEvent) {
+            NSCursor.pop()
+            window?.invalidateCursorRects(for: self)
         }
     }
 }
