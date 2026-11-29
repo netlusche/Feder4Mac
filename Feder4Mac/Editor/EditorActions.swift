@@ -25,7 +25,12 @@ struct EditorActions {
 
     private func edit(_ body: () -> Void) {
         textView.breakUndoCoalescing()
-        body()
+        if let markdownView = textView as? MarkdownTextView {
+            // Formatting may rewrite existing text, also in Hemingway mode (as in Feder for Linux).
+            markdownView.performProgrammaticEdit(body)
+        } else {
+            body()
+        }
         textView.breakUndoCoalescing()
     }
 
@@ -213,6 +218,8 @@ struct EditorActions {
 
         let rest = (before as NSString).substring(from: match.range.length)
         if rest.trimmingCharacters(in: .whitespaces).isEmpty {
+            // Ending the list deletes the marker, which Hemingway mode does not allow.
+            if (textView as? MarkdownTextView)?.hemingwayMode == true { return false }
             // Empty item: end the list.
             edit { replace(beforeRange, with: "") }
             return true

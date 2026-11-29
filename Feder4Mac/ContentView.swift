@@ -15,7 +15,7 @@ struct ContentView: View {
                 PreviewView(model: preview)
             }
             Divider()
-            BottomBar(model: model, showFormatting: model.viewMode != .preview)
+            BottomBar(model: model, showFormatting: model.viewMode != .preview && !model.focusMode)
         }
         .overlay(alignment: .bottom) {
             if let message = model.toast {
@@ -25,7 +25,15 @@ struct ContentView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Toggle(isOn: Binding(get: { model.focusMode }, set: { model.setFocusMode($0) })) {
+                    Label(String(localized: "Focus Mode"), systemImage: "scope")
+                }
+                .help(String(localized: "Focus mode (⌘D)"))
+                Toggle(isOn: Binding(get: { model.hemingwayMode }, set: { model.setHemingwayMode($0) })) {
+                    Label(String(localized: "Hemingway Mode"), systemImage: "pencil.line")
+                }
+                .help(String(localized: "Hemingway mode: no deleting (⇧⌘H)"))
                 ViewModePicker(mode: $model.viewMode)
             }
         }

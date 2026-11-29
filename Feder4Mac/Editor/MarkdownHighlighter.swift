@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// Markdown syntax highlighting for the editor, applied as text storage attributes.
 ///
@@ -236,6 +237,7 @@ final class MarkdownHighlighter: NSObject, NSTextStorageDelegate {
 /// Editor colours. All are dynamic and follow light and dark mode.
 enum Palette {
     static let accent = NSColor(named: "AccentColor") ?? .controlAccentColor
+    static let accentColor = Color(nsColor: accent)
     static let heading = NSColor.labelColor
     static let quote = NSColor.secondaryLabelColor
     static let marker = NSColor.tertiaryLabelColor

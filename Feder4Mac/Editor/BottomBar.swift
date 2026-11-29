@@ -19,6 +19,7 @@ struct BottomBar: View {
                 FormatButtons(model: model, showInsertGroup: level < 2)
             }
             Spacer(minLength: 12)
+            ModePills(model: model)
             StatusInfo(model: model, compact: level >= 1, showPosition: level < 2)
         }
         .padding(.horizontal, 10)
@@ -102,6 +103,38 @@ private struct BarSeparator: View {
         Divider()
             .frame(height: 16)
             .padding(.horizontal, 6)
+    }
+}
+
+/// "FOCUS" and "HEMINGWAY" labels while those modes are on.
+private struct ModePills: View {
+    let model: EditorModel
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if model.focusMode {
+                Pill(text: String(localized: "FOCUS"), color: Palette.accentColor)
+            }
+            if model.hemingwayMode {
+                Pill(text: "HEMINGWAY", color: .orange)
+            }
+        }
+        .padding(.trailing, model.focusMode || model.hemingwayMode ? 12 : 0)
+    }
+}
+
+private struct Pill: View {
+    let text: String
+    let color: Color
+
+    var body: some View {
+        Text(text)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(color.opacity(0.16), in: Capsule())
+            .fixedSize()
     }
 }
 

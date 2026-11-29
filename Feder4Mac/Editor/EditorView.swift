@@ -31,6 +31,10 @@ struct EditorView: NSViewRepresentable {
                                                name: NSView.boundsDidChangeNotification, object: scrollView.contentView)
         // Window resizes and view mode changes reflow both sides; sync again afterwards.
         textView.postsFrameChangedNotifications = true
+        // In focus mode the vertical inset depends on the visible height.
+        scrollView.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.scrollViewResized(_:)),
+                                               name: NSView.frameDidChangeNotification, object: scrollView)
         NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.editorResized(_:)),
                                                name: NSView.frameDidChangeNotification, object: textView)
 
@@ -86,6 +90,10 @@ struct EditorView: NSViewRepresentable {
 
         @objc func editorScrolled(_ notification: Notification) {
             parent.model.editorDidScroll()
+        }
+
+        @objc func scrollViewResized(_ notification: Notification) {
+            ((notification.object as? NSScrollView)?.documentView as? MarkdownTextView)?.updateInsets()
         }
 
         @objc func editorResized(_ notification: Notification) {

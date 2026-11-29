@@ -17,9 +17,49 @@ final class EditorModel {
     /// Called when the editor scrolls; the preview follows.
     @ObservationIgnored var onScroll: ((EditorScrollPosition) -> Void)?
 
-    /// Editor only, split or preview only. Remembered for new windows.
+    /// Editor only, split or preview only. Remembered for new windows (not while in focus mode).
     var viewMode: ViewMode = ViewMode.stored {
-        didSet { UserDefaults.standard.set(viewMode.rawValue, forKey: ViewMode.storageKey) }
+        didSet {
+            if !focusMode { UserDefaults.standard.set(viewMode.rawValue, forKey: ViewMode.storageKey) }
+        }
+    }
+
+    // MARK: Focus and Hemingway mode (per window, not remembered, as in Feder for Linux)
+
+    private(set) var focusMode = false
+    private(set) var hemingwayMode = false
+    @ObservationIgnored private var viewModeBeforeFocus: ViewMode = .split
+    @ObservationIgnored private var lastBlockedHint = Date.distantPast
+
+    func setFocusMode(_ on: Bool) {
+        guard on != focusMode else { return }
+        if on {
+            viewModeBeforeFocus = viewMode
+            focusMode = true
+            viewMode = .editor
+        } else {
+            focusMode = false
+            viewMode = viewModeBeforeFocus
+        }
+        textView?.focusMode = on
+        focusEditor()
+    }
+
+    func setHemingwayMode(_ on: Bool) {
+        guard on != hemingwayMode else { return }
+        hemingwayMode = on
+        textView?.hemingwayMode = on
+        showToast(on ? String(localized: "Hemingway mode on: deleting is disabled. Only forward!")
+                     : String(localized: "Hemingway mode off: you can delete again."))
+        focusEditor()
+    }
+
+    /// A delete, cut or undo was refused in Hemingway mode: beep, and remind at most every 8 s.
+    func hemingwayBlocked() {
+        NSSound.beep()
+        guard Date().timeIntervalSince(lastBlockedHint) > 8 else { return }
+        lastBlockedHint = Date()
+        showToast(String(localized: "Hemingway mode: deleting is disabled. Just keep writing."))
     }
 
     func cycleViewMode() {
@@ -67,6 +107,9 @@ final class EditorModel {
 
     func attach(_ textView: MarkdownTextView) {
         self.textView = textView
+        textView.focusMode = focusMode
+        textView.hemingwayMode = hemingwayMode
+        textView.onHemingwayBlocked = { [weak self] in self?.hemingwayBlocked() }
         updateStatistics(immediately: true)
         selectionDidChange()
     }

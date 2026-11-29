@@ -3,8 +3,7 @@ import SwiftUI
 /// Menu bar layout following macOS conventions.
 ///
 /// Format, view mode and zoom act on the front window (via `FocusedValues.editorModel`).
-/// Items for later stages stay visible but disabled: focus/Hemingway (stage 4),
-/// Export (stage 5), Introduction (stage 6).
+/// Items for later stages stay visible but disabled: Export (stage 5), Introduction (stage 6).
 /// Full screen (⌃⌘F) comes from the system View menu.
 struct FederCommands: Commands {
     var body: some Commands {
@@ -114,12 +113,18 @@ private struct ViewMenuItems: View {
         .disabled(editor == nil)
         Divider()
         Group {
-            Button("Focus Mode") {}
-                .keyboardShortcut("d")
-            Button("Hemingway Mode") {}
-                .keyboardShortcut("h", modifiers: [.command, .shift])
+            Toggle("Focus Mode", isOn: Binding(
+                get: { editor?.focusMode ?? false },
+                set: { editor?.setFocusMode($0) }
+            ))
+            .keyboardShortcut("d")
+            Toggle("Hemingway Mode", isOn: Binding(
+                get: { editor?.hemingwayMode ?? false },
+                set: { editor?.setHemingwayMode($0) }
+            ))
+            .keyboardShortcut("h", modifiers: [.command, .shift])
         }
-        .disabled(true)
+        .disabled(editor == nil)
         Divider()
         Group {
             Button("Zoom In") { editor?.zoom(1) }
