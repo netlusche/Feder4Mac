@@ -3,7 +3,6 @@ import SwiftUI
 /// Menu bar layout following macOS conventions.
 ///
 /// Format, view mode and zoom act on the front window (via `FocusedValues.editorModel`).
-/// Items for later stages stay visible but disabled: Introduction (stage 6).
 /// Full screen (⌃⌘F) comes from the system View menu.
 struct FederCommands: Commands {
     var body: some Commands {
@@ -27,8 +26,7 @@ struct FederCommands: Commands {
 
         // Help
         CommandGroup(replacing: .help) {
-            Button("Show Introduction") {}
-                .disabled(true)
+            Button("Show Introduction") { Welcome.open() }
         }
     }
 }
