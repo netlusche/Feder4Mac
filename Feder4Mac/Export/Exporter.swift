@@ -118,7 +118,8 @@ enum Exporter {
         process.standardOutput = FileHandle.nullDevice
         process.standardError = errors
 
-        let markdown = Data(source.markdown.utf8)
+        // pandoc would download images from the web; the app never goes online by itself.
+        let markdown = Data(RemoteImages.strip(source.markdown).utf8)
         let writer = input.fileHandleForWriting
         let status: Int32 = try await withCheckedThrowingContinuation { continuation in
             process.terminationHandler = { continuation.resume(returning: $0.terminationStatus) }

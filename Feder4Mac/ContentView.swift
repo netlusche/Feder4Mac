@@ -104,7 +104,7 @@ private struct ExportMenu: View {
                     .disabled(!format.isAvailable)
             }
         } label: {
-            Label(String(localized: "Export"), systemImage: "arrow.up.doc")
+            Label(String(localized: "Export"), systemImage: "doc.badge.arrow.up")
         }
         .help(String(localized: "Export (⌘E)"))
     }
