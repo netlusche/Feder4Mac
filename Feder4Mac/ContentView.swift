@@ -18,8 +18,8 @@ struct ContentView: View {
             BottomBar(model: model, showFormatting: model.viewMode != .preview && !model.focusMode)
         }
         .overlay(alignment: .bottom) {
-            if let message = model.toast {
-                ToastView(message: message)
+            if let toast = model.toast {
+                ToastView(toast: toast)
                     .padding(.bottom, 48)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
@@ -35,6 +35,7 @@ struct ContentView: View {
                 }
                 .help(String(localized: "Hemingway mode: no deleting (⇧⌘H)"))
                 ViewModePicker(mode: $model.viewMode)
+                ExportMenu(model: model)
             }
         }
         .frame(minWidth: 480, minHeight: 320)
@@ -67,17 +68,44 @@ struct ContentView: View {
 }
 
 private struct ToastView: View {
-    let message: String
+    let toast: Toast
 
     var body: some View {
-        Text(message)
+        HStack(spacing: 14) {
+            Text(toast.message)
+                .multilineTextAlignment(.center)
+            ForEach(toast.actions) { action in
+                Button(action.title, action: action.perform)
+                    .buttonStyle(.link)
+                    .fontWeight(.medium)
+            }
+        }
             .font(.callout)
-            .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .padding(.vertical, 9)
             .background(.regularMaterial, in: Capsule())
             .overlay(Capsule().strokeBorder(.separator))
             .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
             .padding(.horizontal, 24)
+    }
+}
+
+/// Toolbar menu with the export formats (as the export button in Feder for Linux).
+private struct ExportMenu: View {
+    let model: EditorModel
+
+    var body: some View {
+        Menu {
+            Button(String(localized: "Export…")) { model.export(nil) }
+            Divider()
+            ForEach(ExportFormat.allCases) { format in
+                Button(format.isAvailable ? format.menuTitle
+                       : String(localized: "\(format.menuTitle) – requires pandoc")) { model.export(format) }
+                    .disabled(!format.isAvailable)
+            }
+        } label: {
+            Label(String(localized: "Export"), systemImage: "arrow.up.doc")
+        }
+        .help(String(localized: "Export (⌘E)"))
     }
 }

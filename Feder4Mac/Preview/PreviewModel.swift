@@ -88,7 +88,7 @@ final class PreviewModel: NSObject, WKNavigationDelegate {
         renderedMarkdown = markdown
         let html = MarkdownRenderer.html(from: markdown)
         body = html.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? "<p class=\"empty\">\(Self.escape(String(localized: "The preview appears here as soon as you start writing.")))</p>"
+            ? "<p class=\"empty\">\(HTMLPage.escape(String(localized: "The preview appears here as soon as you start writing.")))</p>"
             : html
         applyBody()
     }
@@ -140,29 +140,8 @@ final class PreviewModel: NSObject, WKNavigationDelegate {
 
     // MARK: Page
 
-    private static let css: String = ["preview", "preview-mac"].compactMap { name in
-        Bundle.main.url(forResource: name, withExtension: "css").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
-    }.joined(separator: "\n")
-
     private static func page(dark: Bool) -> String {
-        let lang = Locale.preferredLanguages.first?.hasPrefix("de") == true ? "de" : "en"
-        // Only local images (feder-doc:) and inline data; no network, no page scripts.
-        let csp = "default-src 'none'; img-src \(DocumentFileHandler.scheme): data:; style-src 'unsafe-inline'"
-        return """
-        <!DOCTYPE html>
-        <html lang="\(lang)" class="\(dark ? "dark" : "")"><head><meta charset="utf-8">
-        <meta http-equiv="Content-Security-Policy" content="\(csp)">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>\(escape(String(localized: "Preview")))</title>
-        <style>\(css)</style>
-        </head><body><main id="content"></main></body></html>
-        """
-    }
-
-    private static func escape(_ text: String) -> String {
-        text.replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
+        HTMLPage.make(title: String(localized: "Preview"), body: "", dark: dark, restricted: true)
     }
 
     /// Scrolls so that the block containing the editor's top line is at the top,

@@ -3,24 +3,16 @@ import SwiftUI
 /// Menu bar layout following macOS conventions.
 ///
 /// Format, view mode and zoom act on the front window (via `FocusedValues.editorModel`).
-/// Items for later stages stay visible but disabled: Export (stage 5), Introduction (stage 6).
+/// Items for later stages stay visible but disabled: Introduction (stage 6).
 /// Full screen (⌃⌘F) comes from the system View menu.
 struct FederCommands: Commands {
     var body: some Commands {
         // Edit ▸ Find, Spelling, Substitutions … (standard text editing menus)
         TextEditingCommands()
 
-        // File ▸ Export
-        CommandGroup(after: .saveItem) {
-            Menu("Export") {
-                Button("Markdown (.md)…") {}
-                Button("HTML (.html)…") {}
-                Button("PDF (.pdf)…") {}
-                Divider()
-                Button("Word (.docx)…") {}
-                Button("OpenDocument (.odt)…") {}
-            }
-            .disabled(true)
+        // File ▸ Export… (⌘E) and Export As ▸
+        CommandGroup(replacing: .importExport) {
+            ExportMenuItems()
         }
 
         // Format
@@ -38,6 +30,25 @@ struct FederCommands: Commands {
             Button("Show Introduction") {}
                 .disabled(true)
         }
+    }
+}
+
+private struct ExportMenuItems: View {
+    @FocusedValue(\.editorModel) private var editor
+
+    var body: some View {
+        Group {
+            Button("Export…") { editor?.export(nil) }
+                .keyboardShortcut("e")
+            Menu("Export As") {
+                ForEach(ExportFormat.allCases) { format in
+                    Button(format.isAvailable ? format.menuTitle
+                           : String(localized: "\(format.menuTitle) – requires pandoc")) { editor?.export(format) }
+                        .disabled(!format.isAvailable)
+                }
+            }
+        }
+        .disabled(editor == nil)
     }
 }
 

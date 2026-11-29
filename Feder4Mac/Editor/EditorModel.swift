@@ -93,7 +93,7 @@ final class EditorModel {
     private(set) var words = 0
     private(set) var characters = 0
     private(set) var readingMinutes = 0
-    private(set) var toast: String?
+    private(set) var toast: Toast?
 
     @ObservationIgnored private var statsTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
@@ -208,17 +208,67 @@ final class EditorModel {
         textView?.setFontSize(size)
     }
 
+    // MARK: Export
+
+    @ObservationIgnored private var exportPanel: ExportPanel?
+
+    /// Exports the current text. With `format == nil` the panel offers a format choice (⌘E).
+    func export(_ format: ExportFormat?) {
+        guard let textView, let window = textView.window else { return }
+        if let format, !format.isAvailable {
+            showToast(ExportError.pandocMissing.localizedDescription, seconds: 6)
+            return
+        }
+        let source = ExportSource(markdown: textView.string, documentURL: documentURL)
+        let panel = ExportPanel(source: source, format: format)
+        exportPanel = panel
+        panel.begin(for: window) { [weak self] format, url in
+            self?.exportPanel = nil
+            self?.runExport(source, as: format, to: url)
+        }
+    }
+
+    private func runExport(_ source: ExportSource, as format: ExportFormat, to url: URL) {
+        if format == .pdf { showToast(String(localized: "Creating PDF …"), seconds: 60) }
+        Task { [weak self] in
+            do {
+                try await Exporter.export(source, as: format, to: url)
+                self?.showToast(String(localized: "Exported: \(url.lastPathComponent)"), actions: [
+                    Toast.Action(title: String(localized: "Open")) { NSWorkspace.shared.open(url) },
+                    Toast.Action(title: String(localized: "Show in Finder")) {
+                        NSWorkspace.shared.activateFileViewerSelecting([url])
+                    },
+                ], seconds: 8)
+            } catch {
+                self?.showToast(String(localized: "Export failed: \(error.localizedDescription)"), seconds: 8)
+            }
+        }
+    }
+
     // MARK: Toast
 
-    func showToast(_ message: String) {
+    func showToast(_ message: String, actions: [Toast.Action] = [], seconds: Double = 3.5) {
         toastTask?.cancel()
-        withAnimation(.easeOut(duration: 0.2)) { toast = message }
+        withAnimation(.easeOut(duration: 0.2)) { toast = Toast(message: message, actions: actions) }
         toastTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(3.5))
+            try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
             withAnimation(.easeIn(duration: 0.3)) { self?.toast = nil }
         }
     }
+}
+
+/// A short message above the bottom bar, optionally with buttons (e.g. "Open" after an export).
+struct Toast: Identifiable {
+    struct Action: Identifiable {
+        let id = UUID()
+        let title: String
+        let perform: () -> Void
+    }
+
+    let id = UUID()
+    let message: String
+    var actions: [Action] = []
 }
 
 enum TextStatistics {
