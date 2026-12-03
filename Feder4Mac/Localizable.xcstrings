@@ -221,12 +221,12 @@
         }
       }
     },
-    "Export (⌘E)": {
+    "Export (⇧⌘E)": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exportieren (⌘E)"
+            "value": "Exportieren (⇧⌘E)"
           }
         }
       }

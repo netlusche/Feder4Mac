@@ -1,7 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// Save panel for exports. With `format == nil` it shows a format pop-up (⌘E, like
+/// Save panel for exports. With `format == nil` it shows a format pop-up (⇧⌘E, like
 /// "Export" in Pages or Preview) and remembers the last choice.
 @MainActor
 final class ExportPanel: NSObject {

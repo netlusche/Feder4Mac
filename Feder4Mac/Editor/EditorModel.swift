@@ -212,7 +212,7 @@ final class EditorModel {
 
     @ObservationIgnored private var exportPanel: ExportPanel?
 
-    /// Exports the current text. With `format == nil` the panel offers a format choice (⌘E).
+    /// Exports the current text. With `format == nil` the panel offers a format choice (⇧⌘E).
     func export(_ format: ExportFormat?) {
         guard let textView, let window = textView.window else { return }
         if let format, !format.isAvailable {
