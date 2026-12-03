@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-2ec27e">
+  <img alt="Version 1.0.1" src="https://img.shields.io/badge/Version-1.0.1-2ec27e">
   <img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3584e4">
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-555?logo=apple&logoColor=white">
   <img alt="Universal" src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%7C%20Intel-555">
@@ -81,7 +81,7 @@ Alle Befehle gibt es auch im Menü **Format**.
 ### 📤 Export
 - **PDF** (A4, wie die Vorschau, ohne LaTeX) und **HTML** direkt aus der App
 - **Word (.docx)** und **OpenDocument (.odt)** über [pandoc](https://pandoc.org), falls installiert
-- ⌘E öffnet den Export-Dialog mit Formatauswahl
+- ⇧⌘E öffnet den Export-Dialog mit Formatauswahl
 
 ### 🌍 Zwei Sprachen
 Deutsch und Englisch, nach Systemsprache, Englisch als Rückfall. Einzahl und Mehrzahl werden sauber unterschieden („1 Wort“, „2 Wörter“).
@@ -110,7 +110,7 @@ Deutsch und Englisch, nach Systemsprache, Englisch als Rückfall. Einzahl und Me
 
 ## Installation
 
-1. Lade `Feder4Mac-1.0.0.dmg` von der [Release-Seite](https://github.com/netlusche/Feder4Mac/releases) herunter.
+1. Lade `Feder4Mac-1.0.1.dmg` von der [Release-Seite](https://github.com/netlusche/Feder4Mac/releases) herunter.
 2. Öffne die DMG und ziehe **Feder4Mac** auf **Programme**.
 3. Beim ersten Start musst du Gatekeeper einmal bestätigen, siehe nächster Abschnitt.
 
@@ -133,7 +133,7 @@ Feder4Mac ist signiert, aber nicht von Apple notarisiert, denn dafür wäre ein 
 **Alternative im Terminal**, wenn du weißt, was du tust: Entferne die Markierung „aus dem Internet geladen“, **bevor** du die DMG öffnest:
 
 ```bash
-xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.0.0.dmg
+xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.0.1.dmg
 ```
 
 Danach prüft Gatekeeper die App nicht, und Feder4Mac startet ohne Rückfrage. Hast du Feder4Mac vorher schon einmal gestartet, hilft der Befehl allein nicht mehr; geh dann wie unter „Wenn Feder4Mac nur im Dock hüpft“ vor.
@@ -192,7 +192,7 @@ Feder4Mac folgt der Systemsprache: Deutsch auf deutschen Systemen, sonst Englisc
 | Ansicht wechseln | ⌥⌘P |
 | Fokus-Modus | ⌘D |
 | Hemingway-Modus | ⇧⌘H |
-| Exportieren | ⌘E |
+| Exportieren | ⇧⌘E |
 | Suchen | ⌘F |
 | Schrift größer / kleiner / normal | ⌘+ / ⌘− / ⌘0 |
 | Vollbild | ⌃⌘F |
@@ -200,6 +200,7 @@ Feder4Mac folgt der Systemsprache: Deutsch auf deutschen Systemen, sonst Englisc
 Neu, Öffnen, Sichern, Duplizieren und Schließen haben die üblichen macOS-Kürzel. Jedes Kürzel kannst du in den **Systemeinstellungen → Tastatur → Tastaturkurzbefehle → App-Tastaturkurzbefehle** ändern.
 
 **Hemingway mit ⇧⌘H statt ⌘H:** ⌘H blendet auf dem Mac in jeder App das Programm aus.
+**Exportieren mit ⇧⌘E statt ⌘E:** ⌘E ist auf dem Mac „Auswahl für Suche verwenden“.
 
 ## Export im Detail
 

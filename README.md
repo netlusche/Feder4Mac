@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.0.0" src="https://img.shields.io/badge/Version-1.0.0-2ec27e">
+  <img alt="Version 1.0.1" src="https://img.shields.io/badge/Version-1.0.1-2ec27e">
   <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-3584e4">
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-555?logo=apple&logoColor=white">
   <img alt="Universal" src="https://img.shields.io/badge/Universal-Apple%20silicon%20%7C%20Intel-555">
@@ -81,7 +81,7 @@ All commands are also in the **Format** menu.
 ### 📤 Export
 - **PDF** (A4, like the preview, no LaTeX) and **HTML** straight from the app
 - **Word (.docx)** and **OpenDocument (.odt)** through [pandoc](https://pandoc.org), if installed
-- ⌘E opens the export panel with a format choice
+- ⇧⌘E opens the export panel with a format choice
 
 ### 🌍 Two languages
 English and German, following the system language, with English as the fallback. Singular and plural are handled properly (“1 word”, “2 words”).
@@ -110,7 +110,7 @@ English and German, following the system language, with English as the fallback.
 
 ## Installation
 
-1. Download `Feder4Mac-1.0.0.dmg` from the [releases page](https://github.com/netlusche/Feder4Mac/releases).
+1. Download `Feder4Mac-1.0.1.dmg` from the [releases page](https://github.com/netlusche/Feder4Mac/releases).
 2. Open the DMG and drag **Feder4Mac** onto **Applications**.
 3. On the first launch you confirm Gatekeeper once, see the next section.
 
@@ -133,7 +133,7 @@ Feder4Mac is signed but not notarised by Apple, which would require a paid Apple
 **Alternative in Terminal**, if you know what you are doing: remove the “downloaded from the internet” mark **before** you open the DMG:
 
 ```bash
-xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.0.0.dmg
+xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.0.1.dmg
 ```
 
 Gatekeeper then does not check the app, and Feder4Mac starts without asking. If you have already launched Feder4Mac once, this command alone no longer helps; follow “If Feder4Mac only bounces in the Dock” instead.
@@ -192,7 +192,7 @@ Feder4Mac follows the system language: German on German systems, English otherwi
 | Switch view | ⌥⌘P |
 | Focus mode | ⌘D |
 | Hemingway mode | ⇧⌘H |
-| Export | ⌘E |
+| Export | ⇧⌘E |
 | Find | ⌘F |
 | Font larger / smaller / normal | ⌘+ / ⌘− / ⌘0 |
 | Full screen | ⌃⌘F |
@@ -200,6 +200,7 @@ Feder4Mac follows the system language: German on German systems, English otherwi
 New, Open, Save, Duplicate and Close use the usual macOS shortcuts. You can change any shortcut in **System Settings → Keyboard → Keyboard Shortcuts → App Shortcuts**.
 
 **Hemingway on ⇧⌘H rather than ⌘H:** on the Mac, ⌘H hides the app in every application.
+**Export on ⇧⌘E rather than ⌘E:** on the Mac, ⌘E is “Use Selection for Find”.
 
 ## Export in detail
 

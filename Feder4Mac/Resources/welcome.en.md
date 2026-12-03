@@ -16,7 +16,7 @@ Feder is a calm place to write. You write **Markdown**, and on the right you ins
 | Insert link | ⌘K |
 | Heading 1 to 3 | ⌘1, ⌘2, ⌘3 |
 | Search | ⌘F |
-| Export | ⌘E |
+| Export | ⇧⌘E |
 | Full screen | ⌃⌘F |
 
 All important formatting is also available as **buttons at the bottom left**: text, structure (headings, lists, quote) and insert (link, image, table, code). Each button shows its shortcut in a tooltip.

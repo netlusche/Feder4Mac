@@ -16,7 +16,7 @@ Feder ist ein ruhiger Ort zum Schreiben. Du schreibst **Markdown**, rechts siehs
 | Link einfügen | ⌘K |
 | Überschrift 1 bis 3 | ⌘1, ⌘2, ⌘3 |
 | Suchen | ⌘F |
-| Exportieren | ⌘E |
+| Exportieren | ⇧⌘E |
 | Vollbild | ⌃⌘F |
 
 Alle wichtigen Formatierungen findest du auch als **Knöpfe unten links**: Text, Struktur (Überschriften, Listen, Zitat) und Einfügen (Link, Bild, Tabelle, Code). Jeder Knopf verrät per Tooltip sein Tastenkürzel.

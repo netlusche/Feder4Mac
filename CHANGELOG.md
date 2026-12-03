@@ -3,6 +3,11 @@
 All notable changes to Feder4Mac are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] – 2026-12-03
+
+### Fixed
+- **Export shortcut:** ⌘E did nothing, because macOS uses it for Edit → Find → Use Selection for Find. Export… is now **⇧⌘E** (menu, toolbar tooltip, introduction and README updated).
+
 ## [1.0.0] – 2026-11-29
 
 First release: the native macOS version of [Feder](https://github.com/netlusche/Feder), with the features of Feder 1.1.0.
@@ -25,4 +30,5 @@ First release: the native macOS version of [Feder](https://github.com/netlusche/
 - Images from the internet are never loaded, also not for Word and OpenDocument export.
 - Quote is ⌘' (⇧⌘Q logs out on macOS), switch view is ⌥⌘P (⌘P is Print), full screen is ⌃⌘F.
 
+[1.0.1]: https://github.com/netlusche/Feder4Mac/releases/tag/v1.0.1
 [1.0.0]: https://github.com/netlusche/Feder4Mac/releases/tag/v1.0.0

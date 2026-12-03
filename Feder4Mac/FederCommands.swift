@@ -9,7 +9,8 @@ struct FederCommands: Commands {
         // Edit ▸ Find, Spelling, Substitutions … (standard text editing menus)
         TextEditingCommands()
 
-        // File ▸ Export… (⌘E) and Export As ▸
+        // File ▸ Export… (⇧⌘E) and Export As ▸
+        // Not ⌘E: on macOS that is Edit ▸ Find ▸ Use Selection for Find, which would take it.
         CommandGroup(replacing: .importExport) {
             ExportMenuItems()
         }
@@ -37,7 +38,7 @@ private struct ExportMenuItems: View {
     var body: some View {
         Group {
             Button("Export…") { editor?.export(nil) }
-                .keyboardShortcut("e")
+                .keyboardShortcut("e", modifiers: [.command, .shift])
             Menu("Export As") {
                 ForEach(ExportFormat.allCases) { format in
                     Button(format.isAvailable ? format.menuTitle

@@ -106,6 +106,6 @@ private struct ExportMenu: View {
         } label: {
             Label(String(localized: "Export"), systemImage: "doc.badge.arrow.up")
         }
-        .help(String(localized: "Export (⌘E)"))
+        .help(String(localized: "Export (⇧⌘E)"))
     }
 }
