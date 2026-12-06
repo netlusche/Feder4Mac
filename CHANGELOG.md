@@ -3,6 +3,13 @@
 All notable changes to Feder4Mac are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] – 2026-12-06
+
+### Added
+- **Mermaid diagrams:** ```` ```mermaid ```` code blocks are shown as diagrams in the preview, in light and dark mode, with the error message at the block when a diagram is invalid. Mermaid 11.17.2 ships with the app; nothing is loaded from the internet and scripts in the document still never run.
+- **Diagrams in every export:** PDF and HTML contain them as vector graphics (the HTML file needs neither Mermaid nor the internet), Word and OpenDocument as images.
+- The introduction shows a small example diagram.
+
 ## [1.0.1] – 2026-12-03
 
 ### Fixed
@@ -30,5 +37,6 @@ First release: the native macOS version of [Feder](https://github.com/netlusche/
 - Images from the internet are never loaded, also not for Word and OpenDocument export.
 - Quote is ⌘' (⇧⌘Q logs out on macOS), switch view is ⌥⌘P (⌘P is Print), full screen is ⌃⌘F.
 
+[1.1.0]: https://github.com/netlusche/Feder4Mac/releases/tag/v1.1.0
 [1.0.1]: https://github.com/netlusche/Feder4Mac/releases/tag/v1.0.1
 [1.0.0]: https://github.com/netlusche/Feder4Mac/releases/tag/v1.0.0

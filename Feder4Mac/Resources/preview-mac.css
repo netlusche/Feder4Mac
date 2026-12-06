@@ -1,3 +1,12 @@
 /* Feder4Mac additions to the shared preview.css. Not part of Feder for Linux.
    WebKit on macOS falls back to Courier for "monospace"; use the system mono font instead. */
 code { font-family: ui-monospace, "SF Mono", "IBM Plex Mono", Menlo, monospace; }
+
+/* Mermaid diagrams (rendered by the app, see Mermaid.swift). */
+.mermaid-diagram { margin: 0 0 1em; text-align: center; }
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+.mermaid-stale { opacity: .35; }
+pre.mermaid-error { margin: .5em 0 0; text-align: left; white-space: pre-wrap; font-size: .85em;
+                    color: #c01c28; background: color-mix(in srgb, #c01c28 7%, transparent); }
+html.dark pre.mermaid-error { color: #ff7b72; background: color-mix(in srgb, #ff7b72 9%, transparent); }
+@media print { .mermaid-diagram { break-inside: avoid; } }

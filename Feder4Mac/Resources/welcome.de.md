@@ -26,6 +26,15 @@ Listen setzen sich beim Drücken von Enter automatisch fort:
 - Erster Gedanke
 - Zweiter Gedanke
 
+## Diagramme
+
+Codeblöcke mit der Kennung `mermaid` werden zu Diagrammen, in der Vorschau und in jedem Export:
+
+```mermaid
+flowchart LR
+  Idee --> Entwurf --> Text
+```
+
 Diese Einführung findest du jederzeit wieder im Menü **Hilfe** unter **Einführung anzeigen**.
 
 Viel Freude beim Schreiben!

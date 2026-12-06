@@ -93,17 +93,46 @@ enum Exporter {
     static func export(_ source: ExportSource, as format: ExportFormat, to url: URL) async throws {
         switch format {
         case .html:
-            let page = HTMLPage.make(title: source.title, body: MarkdownRenderer.html(from: source.markdown),
-                                     dark: false, restricted: false)
+            // Diagrams are embedded as SVG, so the file needs neither Mermaid nor the internet.
+            let body = try await MermaidRenderer.inlineDiagrams(in: MarkdownRenderer.html(from: source.markdown),
+                                                                width: htmlColumnWidth)
+            let page = HTMLPage.make(title: source.title, body: body, dark: false, restricted: false)
             try page.write(to: url, atomically: true, encoding: .utf8)
         case .pdf:
-            try await PDFPrinter().print(source, to: url)
+            let body = try await MermaidRenderer.inlineDiagrams(in: MarkdownRenderer.html(from: source.markdown),
+                                                                width: PDFPrinter.contentWidth + 64)
+            try await PDFPrinter().print(source, body: body, to: url)
         case .docx, .odt:
             try await runPandoc(source, format: format, to: url)
         }
     }
 
+    /// Page widths for laying out diagrams. The page adds 32 px padding on each side, so the
+    /// text column is 704 px in HTML (44em), the printed column in PDF and 576 px (about 15 cm)
+    /// in Word/ODT.
+    private static let htmlColumnWidth: CGFloat = 704 + 64
+    private static let documentColumnWidth: CGFloat = 576 + 64
+
     // MARK: pandoc
+
+    /// pandoc cannot draw Mermaid diagrams: replace each block with a PNG rendered by WebKit.
+    /// Blocks with an error stay as code. Returns the Markdown and the folder to delete afterwards.
+    private static func markdownWithDiagramImages(_ markdown: String) async throws -> (String, URL?) {
+        let blocks = Mermaid.blocks(in: MarkdownRenderer.html(from: markdown))
+        guard !blocks.isEmpty else { return (markdown, nil) }
+        let images = try await MermaidRenderer.pngs(for: blocks, width: documentColumnWidth)
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Feder4Mac-Diagrams-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var replacements: [(block: Mermaid.Block, image: String)] = []
+        for (index, (block, image)) in zip(blocks, images).enumerated() {
+            guard let image else { continue }
+            let file = folder.appendingPathComponent("diagram-\(index + 1).png")
+            try image.data.write(to: file)
+            replacements.append((block, "![](<\(file.path)>){width=\(Int(image.width.rounded()))px}"))
+        }
+        return (Mermaid.replacing(replacements, in: markdown), folder)
+    }
 
     private static func runPandoc(_ source: ExportSource, format: ExportFormat, to url: URL) async throws {
         guard let pandoc = Pandoc.executable else { throw ExportError.pandocMissing }
@@ -118,8 +147,10 @@ enum Exporter {
         process.standardOutput = FileHandle.nullDevice
         process.standardError = errors
 
+        let (withDiagrams, diagramFolder) = try await markdownWithDiagramImages(source.markdown)
+        defer { if let diagramFolder { try? FileManager.default.removeItem(at: diagramFolder) } }
         // pandoc would download images from the web; the app never goes online by itself.
-        let markdown = Data(RemoteImages.strip(source.markdown).utf8)
+        let markdown = Data(RemoteImages.strip(withDiagrams).utf8)
         let writer = input.fileHandleForWriting
         let status: Int32 = try await withCheckedThrowingContinuation { continuation in
             process.terminationHandler = { continuation.resume(returning: $0.terminationStatus) }
@@ -148,13 +179,16 @@ enum Exporter {
 final class PDFPrinter: NSObject, WKNavigationDelegate {
     private static let a4 = NSSize(width: 595.28, height: 841.89)
     private static let margin: CGFloat = 20 / 25.4 * 72 // 20 mm in points
+    /// Width of the printed text column.
+    static let contentWidth = a4.width - 2 * margin
 
     private var webView: WKWebView?
     private var window: NSWindow?
     private var url: URL?
     private var continuation: CheckedContinuation<Void, Error>?
 
-    func print(_ source: ExportSource, to url: URL) async throws {
+    /// - Parameter body: the rendered HTML body, diagrams already drawn.
+    func print(_ source: ExportSource, body: String, to url: URL) async throws {
         self.url = url
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(DocumentFileHandler(), forURLScheme: DocumentFileHandler.scheme)
@@ -172,8 +206,7 @@ final class PDFPrinter: NSObject, WKNavigationDelegate {
         self.webView = webView
         self.window = window
 
-        let page = HTMLPage.make(title: source.title, body: MarkdownRenderer.html(from: source.markdown),
-                                 dark: false, restricted: true)
+        let page = HTMLPage.make(title: source.title, body: body, dark: false, restricted: true)
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             self.continuation = continuation
             webView.loadHTMLString(page, baseURL: DocumentFileHandler.baseURL(for: source.documentURL))
