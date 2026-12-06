@@ -27,6 +27,8 @@ final class PreviewModel: NSObject, WKNavigationDelegate {
     private var body = ""
     private var lastPosition: EditorScrollPosition?
     private var renderTask: Task<Void, Never>?
+    /// Mermaid is loaded into the page only once the document contains a diagram.
+    private var mermaidLoaded = false
 
     private static let darkBackground = NSColor(srgbRed: 0x1d / 255, green: 0x1d / 255, blue: 0x20 / 255, alpha: 1)
 
@@ -52,9 +54,12 @@ final class PreviewModel: NSObject, WKNavigationDelegate {
     }
 
     func setDark(_ dark: Bool) {
+        let changed = dark != isDark
         isDark = dark
         webView.underPageBackgroundColor = dark ? Self.darkBackground : .white
         run("document.documentElement.className = dark ? 'dark' : '';", ["dark": dark])
+        // Diagrams have their own light and dark theme.
+        if changed, mermaidLoaded, Mermaid.contains(body) { applyBody() }
     }
 
     func setVisible(_ visible: Bool) {
@@ -95,12 +100,36 @@ final class PreviewModel: NSObject, WKNavigationDelegate {
 
     private func applyBody() {
         guard isReady else { return }
-        run("document.getElementById('content').innerHTML = body;", ["body": body])
+        guard Mermaid.contains(body) else {
+            run("document.getElementById('content').innerHTML = body;", ["body": body])
+            if let lastPosition { sync(lastPosition) }
+            return
+        }
+        if !mermaidLoaded {
+            // Show the text right away; loading Mermaid takes a moment the first time.
+            mermaidLoaded = true
+            run("document.getElementById('content').innerHTML = body;", ["body": body])
+            webView.evaluateJavaScript(Mermaid.script, in: nil, in: .defaultClient, completionHandler: nil)
+        }
+        // One call, so cached diagrams replace their code blocks before the page is painted.
+        run(Self.bodyWithDiagramsScript, ["body": body, "dark": isDark]) { [weak self] result in
+            // Diagrams change the page height: follow the editor again once they are in.
+            if case .success(let current as Bool) = result, current, let self, let position = self.lastPosition {
+                self.sync(position)
+            }
+        }
         if let lastPosition { sync(lastPosition) }
     }
 
+    private static let bodyWithDiagramsScript = """
+    const content = document.getElementById('content');
+    content.innerHTML = body;
+    return globalThis.federMermaid ? await federMermaid.apply(dark, content) : false;
+    """
+
     private func loadShell() {
         isReady = false
+        mermaidLoaded = false
         webView.loadHTMLString(Self.page(dark: isDark), baseURL: baseURL)
     }
 
@@ -111,9 +140,10 @@ final class PreviewModel: NSObject, WKNavigationDelegate {
     }
 
     /// Runs a script in the app's own content world, isolated from the page.
-    private func run(_ script: String, _ arguments: [String: Any] = [:]) {
+    private func run(_ script: String, _ arguments: [String: Any] = [:],
+                     completion: (@MainActor @Sendable (Result<Any, any Error>) -> Void)? = nil) {
         guard isReady else { return }
-        webView.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .defaultClient, completionHandler: nil)
+        webView.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .defaultClient, completionHandler: completion)
     }
 
     // MARK: Links

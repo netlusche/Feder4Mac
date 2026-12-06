@@ -69,6 +69,7 @@ All commands are also in the **Format** menu.
 - Three views: editor only, editor and preview, preview only (switch at the top right, ⌥⌘P)
 - While you scroll, the preview follows the part that is at the top of the editor
 - Tables, task lists, footnotes, code blocks and local images are shown
+- **Mermaid diagrams:** ```` ```mermaid ```` code blocks become diagrams (flowchart, sequence, class, state, Gantt, mind map, pie and more), in light and dark mode. Mermaid ships with the app; nothing is loaded from the internet
 - Links open in the default browser, footnotes jump within the preview
 - Dark mode without a light strip, even for short documents
 
@@ -81,6 +82,7 @@ All commands are also in the **Format** menu.
 ### 📤 Export
 - **PDF** (A4, like the preview, no LaTeX) and **HTML** straight from the app
 - **Word (.docx)** and **OpenDocument (.odt)** through [pandoc](https://pandoc.org), if installed
+- Mermaid diagrams are included in every format
 - ⇧⌘E opens the export panel with a format choice
 
 ### 🌍 Two languages
@@ -208,6 +210,7 @@ New, Open, Save, Duplicate and Close use the usual macOS shortcuts. You can chan
 - **PDF:** A4 with 20 mm margins, set like the preview, including the backgrounds of code, table headers and quotes.
 - **HTML:** a standalone page with embedded styles. Images stay relative paths, so keep the HTML file next to the images.
 - **Word and OpenDocument:** through pandoc, with real styles (headings, code) and real footnotes. Without pandoc these formats are greyed out and show the install command.
+- **Mermaid diagrams:** in PDF and HTML as vector graphics (SVG, embedded in the HTML file), in Word and OpenDocument as images, because pandoc cannot draw diagrams. Exports are always light. A diagram with an error stays a code block in Word and OpenDocument and shows the error in PDF and HTML.
 - **A Markdown copy** is made with **File → Duplicate** or **Save As …**; there is no separate export for it.
 
 ## Privacy
@@ -216,7 +219,7 @@ Feder4Mac collects nothing and sends nothing. The app never goes online on its o
 
 - The preview and the PDF export **do not load images from the internet**; they show the alternative text instead.
 - For Word and OpenDocument, Feder4Mac replaces images from the internet with their alternative text first, so pandoc does not download them.
-- Scripts in Markdown files never run.
+- Scripts in Markdown files never run. Mermaid diagrams are drawn by the copy of Mermaid built into the app, in strict mode and separately from the page.
 - Only links you click yourself open in your browser.
 
 ## Keeping in sync with Feder (Linux)
@@ -225,12 +228,14 @@ Feder4Mac and Feder share no code, but they share this content:
 
 | Content | Feder (Linux) | Feder4Mac | State |
 |---|---|---|---|
-| Preview style | `data/preview.css` | `Feder4Mac/Resources/preview.css` | identical copy, plus `preview-mac.css` (code font only) |
-| Introduction | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | taken over word for word; only the shortcuts (⌘ instead of Ctrl, ⌃⌘F instead of F11) and “Help menu” instead of “main menu” are adapted |
+| Preview style | `data/preview.css` | `Feder4Mac/Resources/preview.css` | identical copy, plus `preview-mac.css` (code font, diagrams) |
+| Introduction | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | taken over word for word; only the shortcuts (⌘ instead of Ctrl, ⌃⌘F instead of F11) and “Help menu” instead of “main menu” are adapted. Since 1.1.0 plus a section on diagrams (Mac only for now) |
 | App icon | `io.github.netlusche.Feder.svg` | `design/AppIcon.svg` | same motif, the paper is the macOS tile |
 | German terms | `po/de.po` | `Feder4Mac/Localizable.xcstrings` | taken over, Mac-only texts added |
 
 When any of this changes in Feder, it should be updated here as well, and the other way round.
+
+**Mermaid diagrams** (1.1.0) are the first feature Feder for Linux does not have yet. `preview.css` stays untouched; the diagram styles are in `preview-mac.css`.
 
 ## Project structure
 
@@ -247,7 +252,7 @@ Feder4Mac/
 │   ├── Editor/                   # text view, highlighting, formatting, focus, Hemingway
 │   ├── Preview/                  # Markdown → HTML, preview, local images
 │   ├── Export/                   # PDF, HTML, pandoc, export panel
-│   ├── Resources/                # preview.css, introduction texts
+│   ├── Resources/                # preview.css, introduction texts, mermaid.min.js
 │   ├── Localizable.xcstrings     # translations
 │   └── Assets.xcassets           # app icon, accent colour
 ├── design/AppIcon.svg            # source of the app icon
@@ -269,3 +274,5 @@ Feder4Mac/
 ## License
 
 [MIT](LICENSE) © 2026 netlusche
+
+Feder4Mac includes [Mermaid](https://mermaid.js.org) 11.17.2 (`Feder4Mac/Resources/mermaid.min.js`), MIT License, © 2014–2022 Knut Sveidqvist.

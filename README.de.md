@@ -69,6 +69,7 @@ Alle Befehle gibt es auch im Menü **Format**.
 - Drei Ansichten: nur Editor, Editor und Vorschau, nur Vorschau (Umschalter oben rechts, ⌥⌘P)
 - Die Vorschau folgt beim Scrollen der Stelle, die im Editor oben steht
 - Tabellen, Aufgabenlisten, Fußnoten, Codeblöcke und lokale Bilder werden dargestellt
+- **Mermaid-Diagramme:** ```` ```mermaid ````-Codeblöcke werden zu Diagrammen (Flussdiagramm, Sequenz, Klassen, Zustände, Gantt, Mindmap, Torte und mehr), hell und dunkel. Mermaid ist in der App enthalten, nichts wird aus dem Internet geladen
 - Links öffnen im Standardbrowser, Fußnoten springen innerhalb der Vorschau
 - Dunkelmodus ohne hellen Streifen, auch bei kurzen Dokumenten
 
@@ -81,6 +82,7 @@ Alle Befehle gibt es auch im Menü **Format**.
 ### 📤 Export
 - **PDF** (A4, wie die Vorschau, ohne LaTeX) und **HTML** direkt aus der App
 - **Word (.docx)** und **OpenDocument (.odt)** über [pandoc](https://pandoc.org), falls installiert
+- Mermaid-Diagramme kommen in jedem Format mit
 - ⇧⌘E öffnet den Export-Dialog mit Formatauswahl
 
 ### 🌍 Zwei Sprachen
@@ -208,6 +210,7 @@ Neu, Öffnen, Sichern, Duplizieren und Schließen haben die üblichen macOS-Kür
 - **PDF:** A4 mit 20 mm Rand, gesetzt wie die Vorschau, inklusive Hintergründen von Code, Tabellenköpfen und Zitaten.
 - **HTML:** eine eigenständige Seite mit eingebettetem Stil. Bilder bleiben relative Pfade; lege die HTML-Datei also neben die Bilder.
 - **Word und OpenDocument:** über pandoc, mit echten Formatvorlagen (Überschriften, Code) und echten Fußnoten. Ohne pandoc sind diese Formate ausgegraut und zeigen den Installationsbefehl.
+- **Mermaid-Diagramme:** in PDF und HTML als Vektorgrafik (SVG, in die HTML-Datei eingebettet), in Word und OpenDocument als Bild, weil pandoc keine Diagramme zeichnen kann. Exporte sind immer hell. Ein fehlerhaftes Diagramm bleibt in Word und OpenDocument ein Codeblock und zeigt in PDF und HTML den Fehler.
 - **Eine Markdown-Kopie** erzeugst du mit **Ablage → Duplizieren** oder **Sichern unter …**, dafür gibt es keinen eigenen Export.
 
 ## Datenschutz
@@ -216,7 +219,7 @@ Feder4Mac sammelt nichts und sendet nichts. Die App greift nie selbst aufs Netz:
 
 - Die Vorschau und der PDF-Export laden **keine Bilder aus dem Internet**, sie zeigen stattdessen den Alternativtext.
 - Beim Word- und OpenDocument-Export ersetzt Feder4Mac Bilder aus dem Internet vorher durch ihren Alternativtext, damit pandoc sie nicht herunterlädt.
-- Skripte in Markdown-Dateien werden nie ausgeführt.
+- Skripte in Markdown-Dateien werden nie ausgeführt. Mermaid-Diagramme zeichnet die in die App eingebaute Mermaid-Kopie, im strikten Modus und getrennt von der Seite.
 - Nur Links, die du selbst anklickst, öffnen sich in deinem Browser.
 
 ## Abgleich mit Feder (Linux)
@@ -225,12 +228,14 @@ Feder4Mac und Feder teilen sich keinen Code, aber diese Inhalte:
 
 | Inhalt | Feder (Linux) | Feder4Mac | Stand |
 |---|---|---|---|
-| Vorschau-Stil | `data/preview.css` | `Feder4Mac/Resources/preview.css` | identische Kopie, ergänzt um `preview-mac.css` (nur Code-Schrift) |
-| Einführung | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | wörtlich übernommen, nur Kürzel (⌘ statt Strg, ⌃⌘F statt F11) und „Menü Hilfe“ statt „Hauptmenü“ angepasst |
+| Vorschau-Stil | `data/preview.css` | `Feder4Mac/Resources/preview.css` | identische Kopie, ergänzt um `preview-mac.css` (Code-Schrift, Diagramme) |
+| Einführung | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | wörtlich übernommen, nur Kürzel (⌘ statt Strg, ⌃⌘F statt F11) und „Menü Hilfe“ statt „Hauptmenü“ angepasst. Seit 1.1.0 dazu ein Abschnitt über Diagramme (vorerst nur Mac) |
 | App-Icon | `io.github.netlusche.Feder.svg` | `design/AppIcon.svg` | gleiches Motiv, das Papier ist die macOS-Kachel |
 | Deutsche Begriffe | `po/de.po` | `Feder4Mac/Localizable.xcstrings` | übernommen, Mac-eigene Texte ergänzt |
 
 Ändert sich einer dieser Inhalte in Feder, sollte er hier nachgezogen werden und umgekehrt.
+
+**Mermaid-Diagramme** (1.1.0) sind die erste Funktion, die Feder für Linux noch nicht hat. `preview.css` bleibt unverändert, die Diagramm-Stile stehen in `preview-mac.css`.
 
 ## Projektstruktur
 
@@ -247,7 +252,7 @@ Feder4Mac/
 │   ├── Editor/                   # Textfeld, Hervorhebung, Formatierung, Fokus, Hemingway
 │   ├── Preview/                  # Markdown → HTML, Vorschau, lokale Bilder
 │   ├── Export/                   # PDF, HTML, pandoc, Export-Dialog
-│   ├── Resources/                # preview.css, Einführungstexte
+│   ├── Resources/                # preview.css, Einführungstexte, mermaid.min.js
 │   ├── Localizable.xcstrings     # Übersetzungen
 │   └── Assets.xcassets           # App-Icon, Akzentfarbe
 ├── design/AppIcon.svg            # Vorlage für das App-Icon
@@ -269,3 +274,5 @@ Feder4Mac/
 ## Lizenz
 
 [MIT](LICENSE) © 2026 netlusche
+
+Feder4Mac enthält [Mermaid](https://mermaid.js.org) 11.17.2 (`Feder4Mac/Resources/mermaid.min.js`), MIT-Lizenz, © 2014–2022 Knut Sveidqvist.
