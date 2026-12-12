@@ -235,7 +235,7 @@ Feder4Mac und Feder teilen sich keinen Code, aber diese Inhalte:
 
 Ändert sich einer dieser Inhalte in Feder, sollte er hier nachgezogen werden und umgekehrt.
 
-**Mermaid-Diagramme** (1.1.0) sind die erste Funktion, die Feder für Linux noch nicht hat. `preview.css` bleibt unverändert, die Diagramm-Stile stehen in `preview-mac.css`.
+**Mermaid-Diagramme** gibt es in beiden Apps (Feder 1.2.0, Feder4Mac 1.1.0). Feder für Linux hat zusätzlich einen Diagramm-Knopf (Strg+Umschalt+M), pandocs Schreibweise `{.mermaid}` und nutzt Mermaid 12.4.1, Feder4Mac nutzt 11.17.2. `preview.css` bleibt unverändert, die Diagramm-Stile stehen in `preview-mac.css`.
 
 ## Projektstruktur
 
