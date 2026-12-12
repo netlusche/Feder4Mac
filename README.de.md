@@ -56,12 +56,14 @@ Feder4Mac ist die Mac-Version von [Feder](https://github.com/netlusche/Feder), d
 - Listen setzen sich mit Return fort (`-`, `*`, `+`, `1.`, Aufgaben `- [ ]`, Zitate `> `), ein leerer Punkt beendet die Liste
 - Suchen mit ⌘F, Schriftgröße mit ⌘+, ⌘− und ⌘0
 - Statistik unten rechts: Zeile, Spalte, Wörter, Zeichen und Lesezeit, in schmalen Fenstern kompakt (Klick wechselt die Anzeige)
+- **Schreibziel** (anfangs aus, einschalten in den **Einstellungen**, ⌘,): ein Wortziel, 1.000 Wörter, wenn du kein anderes festlegst, angezeigt als „420 / 1.000 Wörter“ mit einem schmalen Fortschrittsbalken: gedämpftes Rot, ab 50 % Gelb, Grün, sobald das Ziel erreicht ist. Gezählt wird das ganze Dokument oder nur, was du in dieser Sitzung geschrieben hast; beim Erreichen erscheint einmal ein kurzer Hinweis
+- Der Cursor steht wieder dort, wo du aufgehört hast, wenn du ein Dokument erneut öffnest
 
 ### 🧰 Formatierungsleiste
 Unten links in drei Gruppen, jeder Knopf zeigt sein Kürzel als Tooltip:
 - **Text:** fett, kursiv, durchgestrichen
 - **Struktur:** Überschrift 1 bis 3, Aufzählung, nummerierte Liste, Aufgabenliste, Zitat
-- **Einfügen:** Link, Bild (mit Pfad relativ zum Dokument), Tabelle, Codeblock
+- **Einfügen:** Link, Bild (mit Pfad relativ zum Dokument), Tabelle, Codeblock, Diagramm (ein Beispiel-Flussdiagramm, oder die Auswahl wird zum Diagrammblock)
 
 Alle Befehle gibt es auch im Menü **Format**.
 
@@ -69,7 +71,7 @@ Alle Befehle gibt es auch im Menü **Format**.
 - Drei Ansichten: nur Editor, Editor und Vorschau, nur Vorschau (Umschalter oben rechts, ⌥⌘P)
 - Die Vorschau folgt beim Scrollen der Stelle, die im Editor oben steht
 - Tabellen, Aufgabenlisten, Fußnoten, Codeblöcke und lokale Bilder werden dargestellt
-- **Mermaid-Diagramme:** ```` ```mermaid ````-Codeblöcke werden zu Diagrammen (Flussdiagramm, Sequenz, Klassen, Zustände, Gantt, Mindmap, Torte und mehr), hell und dunkel. Mermaid ist in der App enthalten, nichts wird aus dem Internet geladen
+- **Mermaid-Diagramme:** ```` ```mermaid ````-Codeblöcke (oder pandocs ```` ```{.mermaid} ````) werden zu Diagrammen (Flussdiagramm, Sequenz, Klassen, Zustände, Gantt, Mindmap, Torte und mehr), hell und dunkel, Tortendiagramme in der GNOME-Palette wie unter Linux. Mermaid ist in der App enthalten, nichts wird aus dem Internet geladen
 - Links öffnen im Standardbrowser, Fußnoten springen innerhalb der Vorschau
 - Dunkelmodus ohne hellen Streifen, auch bei kurzen Dokumenten
 
@@ -89,7 +91,7 @@ Alle Befehle gibt es auch im Menü **Format**.
 Deutsch und Englisch, nach Systemsprache, Englisch als Rückfall. Einzahl und Mehrzahl werden sauber unterschieden („1 Wort“, „2 Wörter“).
 
 ### ✨ Rundherum
-- Hell- und Dunkelmodus nach System, Vollbild, Tabs, Rückfrage bei ungesicherten Änderungen: alles, was macOS-Dokument-Apps können
+- Hell- und Dunkelmodus nach System, Vollbild, Tabs, Zuletzt geöffnet, automatisches Sichern mit Versionen (Ablage → Zurücksetzen auf) und das Wiederöffnen der Fenster der letzten Sitzung: alles, was macOS-Dokument-Apps können
 - Einführung beim ersten Start, jederzeit wieder unter **Hilfe → Einführung anzeigen**
 - Flüssig auch bei langen Texten: getestet mit einer Arbeit von 40.000 Wörtern (über 150 Seiten)
 
@@ -190,7 +192,7 @@ Feder4Mac folgt der Systemsprache: Deutsch auf deutschen Systemen, sonst Englisc
 | Aufzählung / Nummerierte Liste / Aufgabenliste | ⇧⌘L / ⇧⌘N / ⇧⌘O |
 | Zitat | ⌘' |
 | Link / Bild / Tabelle | ⌘K / ⇧⌘I / ⇧⌘T |
-| Codeblock | ⌥⌘C |
+| Codeblock / Diagramm | ⌥⌘C / ⇧⌘M |
 | Ansicht wechseln | ⌥⌘P |
 | Fokus-Modus | ⌘D |
 | Hemingway-Modus | ⇧⌘H |
@@ -198,6 +200,7 @@ Feder4Mac folgt der Systemsprache: Deutsch auf deutschen Systemen, sonst Englisc
 | Suchen | ⌘F |
 | Schrift größer / kleiner / normal | ⌘+ / ⌘− / ⌘0 |
 | Vollbild | ⌃⌘F |
+| Einstellungen | ⌘, |
 
 Neu, Öffnen, Sichern, Duplizieren und Schließen haben die üblichen macOS-Kürzel. Jedes Kürzel kannst du in den **Systemeinstellungen → Tastatur → Tastaturkurzbefehle → App-Tastaturkurzbefehle** ändern.
 
@@ -229,13 +232,15 @@ Feder4Mac und Feder teilen sich keinen Code, aber diese Inhalte:
 | Inhalt | Feder (Linux) | Feder4Mac | Stand |
 |---|---|---|---|
 | Vorschau-Stil | `data/preview.css` | `Feder4Mac/Resources/preview.css` | identische Kopie, ergänzt um `preview-mac.css` (Code-Schrift, Diagramme) |
-| Einführung | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | wörtlich übernommen, nur Kürzel (⌘ statt Strg, ⌃⌘F statt F11) und „Menü Hilfe“ statt „Hauptmenü“ angepasst. Seit 1.1.0 dazu ein Abschnitt über Diagramme (vorerst nur Mac) |
+| Einführung | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | wörtlich übernommen, nur Kürzel (⌘ statt Strg, ⌃⌘F statt F11) und „Menü Hilfe“ statt „Hauptmenü“ angepasst |
 | App-Icon | `io.github.netlusche.Feder.svg` | `design/AppIcon.svg` | gleiches Motiv, das Papier ist die macOS-Kachel |
 | Deutsche Begriffe | `po/de.po` | `Feder4Mac/Localizable.xcstrings` | übernommen, Mac-eigene Texte ergänzt |
 
 Ändert sich einer dieser Inhalte in Feder, sollte er hier nachgezogen werden und umgekehrt.
 
-**Mermaid-Diagramme** gibt es in beiden Apps (Feder 1.2.0, Feder4Mac 1.1.0). Feder für Linux hat zusätzlich einen Diagramm-Knopf (Strg+Umschalt+M), pandocs Schreibweise `{.mermaid}` und nutzt Mermaid 12.4.1, Feder4Mac nutzt 11.17.2. `preview.css` bleibt unverändert, die Diagramm-Stile stehen in `preview-mac.css`.
+| Mermaid | `data/mermaid/` | `Feder4Mac/Resources/mermaid.min.js` | dieselbe Datei (12.4.1), dieselben Tortenfarben |
+
+Feder4Mac 1.3.0 hat die Funktionen von Feder 1.3.0. Wo macOS etwas schon selbst kann, nutzt Feder4Mac das, statt es nachzubauen: **Zuletzt geöffnet**, **automatisches Sichern** und **das Wiederöffnen der letzten Dokumente** kommen von macOS (Feder4Mac ergänzt die Cursorposition); die **Sprache** stellst du pro App in den Systemeinstellungen ein, das Einstellungsfenster verweist nur dorthin. `preview.css` bleibt unverändert, die Diagramm-Stile stehen in `preview-mac.css`.
 
 ## Projektstruktur
 
@@ -252,7 +257,8 @@ Feder4Mac/
 │   ├── Editor/                   # Textfeld, Hervorhebung, Formatierung, Fokus, Hemingway
 │   ├── Preview/                  # Markdown → HTML, Vorschau, lokale Bilder
 │   ├── Export/                   # PDF, HTML, pandoc, Export-Dialog
-│   ├── Resources/                # preview.css, Einführungstexte, mermaid.min.js
+│   ├── Settings/                 # Einstellungsfenster (Schreibziel)
+│   ├── Resources/                # preview.css, Einführungstexte, Mermaid, Credits
 │   ├── Localizable.xcstrings     # Übersetzungen
 │   └── Assets.xcassets           # App-Icon, Akzentfarbe
 ├── design/AppIcon.svg            # Vorlage für das App-Icon
@@ -275,4 +281,4 @@ Feder4Mac/
 
 [MIT](LICENSE) © 2026 netlusche
 
-Feder4Mac enthält [Mermaid](https://mermaid.js.org) 11.17.2 (`Feder4Mac/Resources/mermaid.min.js`), MIT-Lizenz, © 2014–2022 Knut Sveidqvist.
+Feder4Mac enthält [Mermaid](https://mermaid.js.org) 12.4.1 (`Feder4Mac/Resources/mermaid.min.js`, Lizenz und Hinweise zu Drittanbietern daneben), MIT-Lizenz, © 2014–2022 Knut Sveidqvist. Mermaid steht auch unter **Feder4Mac → Über Feder4Mac**.

@@ -113,6 +113,20 @@ final class MarkdownTextView: NSTextView {
 
     // MARK: Scroll position
 
+    /// Scrolls so that the cursor line sits in the middle of the visible area.
+    func scrollCursorToCenter() {
+        guard let layoutManager, let textContainer else { return }
+        let glyphs = layoutManager.glyphRange(forCharacterRange: selectedRange(), actualCharacterRange: nil)
+        layoutManager.ensureLayout(forGlyphRange: NSRange(location: 0, length: NSMaxRange(glyphs)))
+        let line = layoutManager.boundingRect(forGlyphRange: glyphs, in: textContainer)
+        let visibleHeight = visibleRect.height
+        // A rect as tall as the visible area, centred on the line: scrolling it into view centres
+        // the line (in the text view's own coordinates, whatever the clip view uses).
+        let target = NSRect(x: 0, y: line.midY + textContainerOrigin.y - visibleHeight / 2,
+                            width: 1, height: visibleHeight)
+        scrollToVisible(target)
+    }
+
     /// The top visible source line and how far into it the view is scrolled.
     func scrollPosition() -> EditorScrollPosition? {
         guard let layoutManager, let textContainer else { return nil }

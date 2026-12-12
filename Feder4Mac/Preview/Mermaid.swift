@@ -14,7 +14,18 @@ enum Mermaid {
 
     private static let codeMarker = "<code class=\"language-mermaid\">"
 
-    /// Mermaid itself plus `federMermaid`, the small helper the preview and the exports call.
+    /// pandoc writes diagrams as ```` ```{.mermaid} ````; cmark turns that into
+    /// `language-{.mermaid}`. Make it a normal Mermaid block, as Feder for Linux does.
+    static func normalizingPandocSyntax(_ html: String) -> String {
+        guard html.contains("<code class=\"language-{") else { return html }
+        let range = NSRange(html.startIndex..., in: html)
+        return pandocClass.stringByReplacingMatches(in: html, range: range, withTemplate: codeMarker)
+    }
+
+    private static let pandocClass = try! NSRegularExpression(
+        pattern: #"<code class="language-\{[^"]*?\.mermaid\b[^"]*">"#)
+
+    /// Mermaid itself (12.4.1, the same file as Feder for Linux) plus `federMermaid`, the small helper the preview and the exports call.
     /// Ends with `true` so evaluating it returns a plain value.
     static let script: String = {
         let library = Bundle.main.url(forResource: "mermaid.min", withExtension: "js")
@@ -32,13 +43,22 @@ enum Mermaid {
       const lastGood = [];
       let settings = null, counter = 0, generation = 0, queue = Promise.resolve();
 
-      // Mermaid's dark palette makes pie slices and mindmap branches nearly black;
-      // use calm mid tones that work on the dark page instead.
-      const darkTones = ['#4a7fc1', '#8a63b5', '#3d9480', '#c08a3e', '#b4566a', '#5f7186', '#7a9a4a', '#9a6a50'];
-      const darkVariables = { background: '#1d1d20', edgeLabelBackground: '#1d1d20', pieStrokeColor: '#1d1d20', pieOuterStrokeColor: '#3a3a40',
-        pieSectionTextColor: '#ffffff', pieTitleTextColor: '#f0f0f0', pieLegendTextColor: '#f0f0f0' };
-      darkTones.forEach((tone, i) => {
-        darkVariables['pie' + (i + 1)] = tone;
+      // Pie charts in the GNOME palette, the same colours as Feder for Linux (Mermaid's own are
+      // pastel in light and almost black in dark mode). Mind map branches get calm mid tones in dark mode.
+      const lightVariables = {
+        pie1: '#62a0ea', pie2: '#ffa348', pie3: '#57e389', pie4: '#c061cb', pie5: '#f8e45c', pie6: '#f66151',
+        pie7: '#cdab8f', pie8: '#9a9996', pie9: '#99c1f1', pie10: '#ffbe6f', pie11: '#8ff0a4', pie12: '#dc8add',
+        pieStrokeColor: '#ffffff', pieOuterStrokeColor: '#deddda', pieSectionTextColor: '#1e1e1e',
+        pieTitleTextColor: '#1e1e1e', pieLegendTextColor: '#1e1e1e', pieOpacity: '1'
+      };
+      const darkVariables = {
+        pie1: '#3584e4', pie2: '#e66100', pie3: '#2ec27e', pie4: '#9141ac', pie5: '#e5a50a', pie6: '#e01b24',
+        pie7: '#986a44', pie8: '#5e5c64', pie9: '#62a0ea', pie10: '#ffa348', pie11: '#57e389', pie12: '#c061cb',
+        pieStrokeColor: '#1d1d20', pieOuterStrokeColor: '#5e5c64', pieSectionTextColor: '#ffffff',
+        pieTitleTextColor: '#f0f0f0', pieLegendTextColor: '#f0f0f0', pieOpacity: '1',
+        background: '#1d1d20', edgeLabelBackground: '#2a2a2e'
+      };
+      ['#4a7fc1', '#8a63b5', '#3d9480', '#c08a3e', '#b4566a', '#5f7186', '#7a9a4a', '#9a6a50'].forEach((tone, i) => {
         darkVariables['cScale' + i] = tone;
         darkVariables['cScaleLabel' + i] = '#ffffff';
       });
@@ -49,7 +69,7 @@ enum Mermaid {
         settings = next;
         mermaid.initialize({
           startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true,
-          theme: t, themeVariables: t === 'dark' ? darkVariables : {},
+          theme: t, themeVariables: t === 'dark' ? darkVariables : lightVariables,
           fontFamily: getComputedStyle(document.body).fontFamily,
           // Gantt charts are laid out for a fixed width: use the text column.
           gantt: { useWidth: width }

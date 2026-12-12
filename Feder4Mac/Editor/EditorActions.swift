@@ -192,6 +192,32 @@ struct EditorActions {
         }
     }
 
+    /// Inserts a Mermaid block. A selection becomes the diagram source, otherwise an example
+    /// flowchart is inserted. The first line (the diagram type) is selected, as in Feder for Linux.
+    func insertDiagram() {
+        edit {
+            let sel = textView.selectedRange()
+            var code = sel.length > 0 ? string.substring(with: sel) : ""
+            if code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                code = """
+                flowchart LR
+                    A[\(String(localized: "Idea"))] --> B{\(String(localized: "Worth it?"))}
+                    B -->|\(String(localized: "Yes"))| C[\(String(localized: "Write"))]
+                    B -->|\(String(localized: "No"))| D[\(String(localized: "Coffee"))]
+                    D --> B
+                """
+            }
+            let lead = blockLead(at: sel.location)
+            let opening = lead + "```mermaid\n"
+            let inner = code.trimmingTrailingNewlines()
+            let insert = opening + inner + "\n```\n"
+            let firstLine = (inner as NSString).lineRange(for: NSRange(location: 0, length: 0))
+            let firstLength = (inner as NSString).substring(with: firstLine).trimmingTrailingNewlines().utf16.count
+            replace(sel, with: insert,
+                    select: NSRange(location: sel.location + opening.utf16.count, length: firstLength))
+        }
+    }
+
     /// Text needed in front of a new block so that it starts its own paragraph.
     private func blockLead(at location: Int) -> String {
         let lineStart = string.lineRange(for: NSRange(location: location, length: 0)).location

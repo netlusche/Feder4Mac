@@ -70,6 +70,7 @@ private struct FormatButtons: View {
                 BarButton("photo", help: String(localized: "Insert image (⇧⌘I)"), action: model.chooseImage)
                 BarButton("tablecells", help: String(localized: "Insert table (⇧⌘T)"), action: model.table)
                 BarButton("curlybraces", help: String(localized: "Code block (⌥⌘C)"), action: model.codeBlock)
+                BarButton("flowchart", help: String(localized: "Insert diagram, Mermaid (⇧⌘M)"), action: model.diagram)
             }
         }
     }
@@ -143,11 +144,32 @@ private struct StatusInfo: View {
     let compact: Bool
     let showPosition: Bool
     @State private var index = 0
+    @AppStorage(WritingGoal.enabledKey) private var goalEnabled = false
+    @AppStorage(WritingGoal.wordsKey) private var goalWordsSetting = WritingGoal.defaultWords
+    @AppStorage(WritingGoal.modeKey) private var goalMode = WritingGoal.Mode.document.rawValue
+
+    private var goalWords: Int { WritingGoal.clamped(goalWordsSetting) }
+
+    /// Words counted towards the goal (whole document or this session).
+    private var goalProgress: Int {
+        goalMode == WritingGoal.Mode.session.rawValue
+            ? max(0, model.words - (model.sessionStart ?? model.words))
+            : model.words
+    }
 
     private var parts: [String] {
-        [String(localized: "\(model.words) words"),
+        [goalEnabled ? String(localized: "\(goalProgress) / \(goalWords) words")
+                     : String(localized: "\(model.words) words"),
          String(localized: "\(model.characters) characters"),
          String(localized: "\(model.readingMinutes) min read")]
+    }
+
+    private func help(_ base: String) -> String {
+        guard goalEnabled else { return base }
+        let goal = goalMode == WritingGoal.Mode.session.rawValue
+            ? String(localized: "Writing goal: \(goalWords) new words in this session")
+            : String(localized: "Writing goal: \(goalWords) words in this document")
+        return base + "\n" + goal
     }
 
     var body: some View {
@@ -162,10 +184,15 @@ private struct StatusInfo: View {
                     Text(parts[index])
                 }
                 .buttonStyle(.borderless)
-                .help(String(localized: "Click to switch between words, characters and reading time"))
+                .help(help(String(localized: "Click to switch between words, characters and reading time")))
             } else {
                 Text(parts.joined(separator: "  ·  "))
-                    .help(String(localized: "Words, characters and reading time"))
+                    .help(help(String(localized: "Words, characters and reading time")))
+            }
+            // Hidden in the narrowest bar, as in Feder for Linux.
+            if goalEnabled && showPosition {
+                GoalBar(fraction: Double(goalProgress) / Double(goalWords))
+                    .padding(.leading, -6)
             }
         }
         .font(.callout)

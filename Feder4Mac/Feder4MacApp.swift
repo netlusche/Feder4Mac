@@ -13,5 +13,9 @@ struct Feder4MacApp: App {
         .commands {
             FederCommands()
         }
+
+        Settings {
+            SettingsView()
+        }
     }
 }

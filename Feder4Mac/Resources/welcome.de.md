@@ -28,12 +28,17 @@ Listen setzen sich beim Drücken von Enter automatisch fort:
 
 ## Diagramme
 
-Codeblöcke mit der Kennung `mermaid` werden zu Diagrammen, in der Vorschau und in jedem Export:
+Feder zeichnet **Mermaid**-Diagramme direkt in der Vorschau. Schreib einen Codeblock mit der Sprache `mermaid` oder drück unten links den Diagramm-Knopf:
 
 ```mermaid
 flowchart LR
-  Idee --> Entwurf --> Text
+    A[Idee] --> B{Lohnt sich?}
+    B -->|Ja| C[Schreiben]
+    B -->|Nein| D[Kaffee]
+    D --> B
 ```
+
+Fluss-, Sequenz-, Gantt- und Tortendiagramme, Mindmaps und mehr funktionieren, auch offline. Exporte enthalten die fertigen Diagramme, in Word und LibreOffice als Bilder.
 
 Diese Einführung findest du jederzeit wieder im Menü **Hilfe** unter **Einführung anzeigen**.
 
