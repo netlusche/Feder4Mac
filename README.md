@@ -137,7 +137,7 @@ Feder4Mac is signed but not notarised by Apple, which would require a paid Apple
 **Alternative in Terminal**, if you know what you are doing: remove the “downloaded from the internet” mark **before** you open the DMG:
 
 ```bash
-xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.0.1.dmg
+xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.3.0.dmg
 ```
 
 Gatekeeper then does not check the app, and Feder4Mac starts without asking. If you have already launched Feder4Mac once, this command alone no longer helps; follow “If Feder4Mac only bounces in the Dock” instead.
@@ -171,8 +171,8 @@ The result is in `dist/`. It is signed locally (“Sign to Run Locally”); no d
 
 ## Updating and uninstalling
 
-- **Update:** download the new DMG and replace Feder4Mac in **Applications**. Gatekeeper may ask again on the first launch.
-- **Uninstall:** move Feder4Mac from **Applications** to the Bin. To remove the settings too (view, font size, last export format):
+- **Update:** download the new DMG and replace Feder4Mac in **Applications**. Because the app is not notarised, macOS treats every new version as a new download: on the first launch go through the [Gatekeeper](#first-launch-gatekeeper) steps again (**Open Anyway** in Privacy & Security). If Feder4Mac only bounces in the Dock after an update, force quit it and **restart your Mac**; macOS keeps waiting for an approval that is no longer shown, and only a restart clears that. Removing the quarantine mark or reinstalling does not help then.
+- **Uninstall:** move Feder4Mac from **Applications** to the Bin. To remove the settings too (view, font size, last export format, writing goal, cursor positions):
 
   ```bash
   defaults delete io.github.netlusche.Feder4Mac
