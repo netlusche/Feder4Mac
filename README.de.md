@@ -47,6 +47,7 @@ Feder4Mac ist die Mac-Version von [Feder](https://github.com/netlusche/Feder), d
 - [Abgleich mit Feder (Linux)](#abgleich-mit-feder-linux)
 - [Projektstruktur](#projektstruktur)
 - [Bekannte Grenzen](#bekannte-grenzen)
+- [Roadmap](#roadmap)
 - [Lizenz](#lizenz)
 
 ## Features
@@ -234,6 +235,7 @@ Feder4Mac und Feder teilen sich keinen Code, aber diese Inhalte:
 | Vorschau-Stil | `data/preview.css` | `Feder4Mac/Resources/preview.css` | identische Kopie, ergänzt um `preview-mac.css` (Code-Schrift, Diagramme) |
 | Einführung | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | wörtlich übernommen, nur Kürzel (⌘ statt Strg, ⌃⌘F statt F11) und „Menü Hilfe“ statt „Hauptmenü“ angepasst |
 | App-Icon | `io.github.netlusche.Feder.svg` | `design/AppIcon.svg` | gleiches Motiv, das Papier ist die macOS-Kachel |
+| Roadmap | `ROADMAP.md` | `ROADMAP.md` | gleiche Versionen und gleicher Plan, mit dem, was jeder Punkt auf dem Mac braucht |
 | Deutsche Begriffe | `po/de.po` | `Feder4Mac/Localizable.xcstrings` | übernommen, Mac-eigene Texte ergänzt |
 
 Ändert sich einer dieser Inhalte in Feder, sollte er hier nachgezogen werden und umgekehrt.
@@ -276,6 +278,12 @@ Feder4Mac/
 - **Seitenumbrüche im PDF:** Eine Überschrift kann allein unten auf einer Seite stehen, weil WebKit die Regel „kein Umbruch nach Überschriften“ nicht zuverlässig beachtet. Unter Linux ist das ebenso.
 - **Zwei Markdown-Dialekte:** Die Vorschau folgt CommonMark/GitHub (cmark-gfm), Word und OpenDocument entstehen mit pandocs eigenem Markdown. In Grenzfällen, etwa bei einer Liste direkt nach einem Absatz ohne Leerzeile, sehen die Ergebnisse leicht unterschiedlich aus.
 - **„Bearbeitet“ nach vollständigem Widerrufen:** Nimmst du alle Änderungen zurück, zeigt das Fenster trotzdem „Bearbeitet“ und fragt beim Schließen nach.
+
+## Roadmap
+
+Als Nächstes, im Gleichschritt mit Feder für Linux: größere Überschriften und Markdown-Zeichen, die im Fokus- und Hemingway-Modus verschwinden (1.4.0), eine Gliederung (1.5.0), Rechtschreibprüfung und eigene Vorlagen für Word und ODT (1.6.0).
+
+Den ausführlichen Plan mit Stand und offenen Fragen findest du in [ROADMAP.md](ROADMAP.md) (auf Englisch). Vorschläge sind als [Issue](https://github.com/netlusche/Feder4Mac/issues) willkommen.
 
 ## Lizenz
 
