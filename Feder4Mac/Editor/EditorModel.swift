@@ -13,7 +13,9 @@ final class EditorModel {
     private static let fontSizeKey = "editorFontSize"
 
     @ObservationIgnored weak var textView: MarkdownTextView?
-    @ObservationIgnored var documentURL: URL?
+    @ObservationIgnored var documentURL: URL? {
+        didSet { restoreCursorIfNeeded() }
+    }
     /// Called when the editor scrolls; the preview follows.
     @ObservationIgnored var onScroll: ((EditorScrollPosition) -> Void)?
 
@@ -112,6 +114,12 @@ final class EditorModel {
         textView.onHemingwayBlocked = { [weak self] in self?.hemingwayBlocked() }
         updateStatistics(immediately: true)
         selectionDidChange()
+        restoreCursorIfNeeded()
+        goalSettingsObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.goalSettingsMayHaveChanged() }
+        }
     }
 
     func textDidChange() {
@@ -125,6 +133,88 @@ final class EditorModel {
         let lineStart = string.lineRange(for: NSRange(location: location, length: 0)).location
         line = string.substring(to: lineStart).utf8.reduce(1) { $1 == 0x0A ? $0 + 1 : $0 }
         column = string.substring(with: NSRange(location: lineStart, length: location - lineStart)).count + 1
+        rememberCursor(location)
+    }
+
+    // MARK: Cursor position per file (Feder for Linux restores the last document with its cursor;
+    // macOS already reopens the windows, so only the cursor needs to come back)
+
+    @ObservationIgnored private var cursorRestored = false
+    @ObservationIgnored private var cursorTask: Task<Void, Never>?
+
+    private func restoreCursorIfNeeded() {
+        guard !cursorRestored, let textView, let documentURL else { return }
+        cursorRestored = true
+        guard let offset = CursorMemory.offset(for: documentURL), offset > 0 else { return }
+        let location = min(offset, (textView.string as NSString).length)
+        textView.setSelectedRange(NSRange(location: location, length: 0))
+        centerCursorWhenLaidOut(attempts: 40)
+    }
+
+    /// The text view gets its window and real width a moment after it is created; centring
+    /// before that would measure the text in a zero-width column.
+    private func centerCursorWhenLaidOut(attempts: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            guard let self, let textView = self.textView else { return }
+            let ready = textView.window != nil && (textView.enclosingScrollView?.contentSize.width ?? 0) > 100
+            if ready {
+                textView.scrollCursorToCenter()
+                self.editorDidScroll()
+            } else if attempts > 0 {
+                self.centerCursorWhenLaidOut(attempts: attempts - 1)
+            }
+        }
+    }
+
+    private func rememberCursor(_ location: Int) {
+        guard cursorRestored, let url = documentURL else { return }
+        cursorTask?.cancel()
+        cursorTask = Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            CursorMemory.remember(location, for: url)
+        }
+    }
+
+    // MARK: Writing goal
+
+    /// Word count when this window's session began (document opened or created).
+    private(set) var sessionStart: Int?
+    @ObservationIgnored private var goalReached = false
+    @ObservationIgnored private var goalSettings = ""
+    @ObservationIgnored nonisolated(unsafe) private var goalSettingsObserver: (any NSObjectProtocol)?
+
+    deinit {
+        if let goalSettingsObserver { NotificationCenter.default.removeObserver(goalSettingsObserver) }
+    }
+
+    private var currentGoalSettings: String {
+        "\(WritingGoal.isEnabled) \(WritingGoal.words) \(WritingGoal.mode.rawValue)"
+    }
+
+    private func goalProgressReached() -> Bool {
+        WritingGoal.progress(words: words, sessionStart: sessionStart ?? words) >= WritingGoal.words
+    }
+
+    /// Called after each word count: report a reached goal once.
+    private func checkGoal() {
+        if sessionStart == nil {
+            sessionStart = words
+            goalSettings = currentGoalSettings
+            goalReached = goalProgressReached()
+            return
+        }
+        guard WritingGoal.isEnabled, !goalReached, goalProgressReached() else { return }
+        goalReached = true
+        showToast(String(localized: "Goal reached: \(WritingGoal.words) words"))
+    }
+
+    /// A goal that is already reached when the settings change is not reported again.
+    private func goalSettingsMayHaveChanged() {
+        let settings = currentGoalSettings
+        guard settings != goalSettings, sessionStart != nil else { return }
+        goalSettings = settings
+        goalReached = goalProgressReached()
     }
 
     private func updateStatistics(immediately: Bool) {
@@ -139,6 +229,7 @@ final class EditorModel {
             self.words = count
             self.characters = text.count
             self.readingMinutes = count == 0 ? 0 : max(1, Int((Double(count) / Double(Self.wordsPerMinute)).rounded()))
+            self.checkGoal()
         }
     }
 
@@ -162,6 +253,7 @@ final class EditorModel {
     func link() { perform { $0.insertLink() } }
     func table() { perform { $0.insertTable() } }
     func codeBlock() { perform { $0.insertCodeBlock() } }
+    func diagram() { perform { $0.insertDiagram() } }
 
     func chooseImage() {
         guard let textView, let window = textView.window else { return }
@@ -282,6 +374,26 @@ enum TextStatistics {
         s = fencedCode.stringByReplacingMatches(in: s, range: NSRange(location: 0, length: (s as NSString).length), withTemplate: " ")
         s = link.stringByReplacingMatches(in: s, range: NSRange(location: 0, length: (s as NSString).length), withTemplate: "$1")
         return word.numberOfMatches(in: s, range: NSRange(location: 0, length: (s as NSString).length))
+    }
+}
+
+/// Remembers the cursor position of the last 50 files.
+enum CursorMemory {
+    private static let key = "cursorPositions"
+    private static let limit = 50
+
+    private static var entries: [[String: Any]] {
+        UserDefaults.standard.array(forKey: key) as? [[String: Any]] ?? []
+    }
+
+    static func offset(for url: URL) -> Int? {
+        entries.first { $0["path"] as? String == url.path }?["offset"] as? Int
+    }
+
+    static func remember(_ offset: Int, for url: URL) {
+        var list = entries.filter { $0["path"] as? String != url.path }
+        list.insert(["path": url.path, "offset": offset], at: 0)
+        UserDefaults.standard.set(Array(list.prefix(limit)), forKey: key)
     }
 }
 

@@ -56,12 +56,14 @@ Feder4Mac is the Mac version of [Feder](https://github.com/netlusche/Feder), the
 - Lists continue on Return (`-`, `*`, `+`, `1.`, tasks `- [ ]`, quotes `> `); an empty item ends the list
 - Find with ⌘F, font size with ⌘+, ⌘− and ⌘0
 - Statistics at the bottom right: line, column, words, characters and reading time, compact in narrow windows (click to switch)
+- **Writing goal** (off by default, switch it on in **Settings**, ⌘,): a word goal, 1,000 unless you set another, shown as “420 / 1,000 words” with a slim progress bar: muted red, yellow from 50 %, green when the goal is reached. It counts the whole document or only the words written in this session; a short note appears once when the goal is reached
+- The cursor comes back where you left it when you reopen a document
 
 ### 🧰 Formatting bar
 At the bottom left in three groups; every button shows its shortcut as a tooltip:
 - **Text:** bold, italic, strikethrough
 - **Structure:** heading 1 to 3, bulleted list, numbered list, task list, quote
-- **Insert:** link, image (with a path relative to the document), table, code block
+- **Insert:** link, image (with a path relative to the document), table, code block, diagram (an example flowchart, or the selection becomes a diagram block)
 
 All commands are also in the **Format** menu.
 
@@ -69,7 +71,7 @@ All commands are also in the **Format** menu.
 - Three views: editor only, editor and preview, preview only (switch at the top right, ⌥⌘P)
 - While you scroll, the preview follows the part that is at the top of the editor
 - Tables, task lists, footnotes, code blocks and local images are shown
-- **Mermaid diagrams:** ```` ```mermaid ```` code blocks become diagrams (flowchart, sequence, class, state, Gantt, mind map, pie and more), in light and dark mode. Mermaid ships with the app; nothing is loaded from the internet
+- **Mermaid diagrams:** ```` ```mermaid ```` (or pandoc's ```` ```{.mermaid} ````) code blocks become diagrams (flowchart, sequence, class, state, Gantt, mind map, pie and more), in light and dark mode, with pie charts in the GNOME palette like on Linux. Mermaid ships with the app; nothing is loaded from the internet
 - Links open in the default browser, footnotes jump within the preview
 - Dark mode without a light strip, even for short documents
 
@@ -89,7 +91,7 @@ All commands are also in the **Format** menu.
 English and German, following the system language, with English as the fallback. Singular and plural are handled properly (“1 word”, “2 words”).
 
 ### ✨ All around
-- Light and dark mode following the system, full screen, tabs, a prompt for unsaved changes: everything macOS document apps do
+- Light and dark mode following the system, full screen, tabs, Open Recent, automatic saving with versions (File → Revert To) and reopening the windows of the last session: everything macOS document apps do
 - Introduction on the first launch, available again any time under **Help → Show Introduction**
 - Smooth with long texts too: tested with a 40,000-word thesis (more than 150 pages)
 
@@ -190,7 +192,7 @@ Feder4Mac follows the system language: German on German systems, English otherwi
 | Bulleted / numbered / task list | ⇧⌘L / ⇧⌘N / ⇧⌘O |
 | Quote | ⌘' |
 | Link / image / table | ⌘K / ⇧⌘I / ⇧⌘T |
-| Code block | ⌥⌘C |
+| Code block / diagram | ⌥⌘C / ⇧⌘M |
 | Switch view | ⌥⌘P |
 | Focus mode | ⌘D |
 | Hemingway mode | ⇧⌘H |
@@ -198,6 +200,7 @@ Feder4Mac follows the system language: German on German systems, English otherwi
 | Find | ⌘F |
 | Font larger / smaller / normal | ⌘+ / ⌘− / ⌘0 |
 | Full screen | ⌃⌘F |
+| Settings | ⌘, |
 
 New, Open, Save, Duplicate and Close use the usual macOS shortcuts. You can change any shortcut in **System Settings → Keyboard → Keyboard Shortcuts → App Shortcuts**.
 
@@ -229,13 +232,15 @@ Feder4Mac and Feder share no code, but they share this content:
 | Content | Feder (Linux) | Feder4Mac | State |
 |---|---|---|---|
 | Preview style | `data/preview.css` | `Feder4Mac/Resources/preview.css` | identical copy, plus `preview-mac.css` (code font, diagrams) |
-| Introduction | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | taken over word for word; only the shortcuts (⌘ instead of Ctrl, ⌃⌘F instead of F11) and “Help menu” instead of “main menu” are adapted. Since 1.1.0 plus a section on diagrams (Mac only for now) |
+| Introduction | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | taken over word for word; only the shortcuts (⌘ instead of Ctrl, ⌃⌘F instead of F11) and “Help menu” instead of “main menu” are adapted |
 | App icon | `io.github.netlusche.Feder.svg` | `design/AppIcon.svg` | same motif, the paper is the macOS tile |
 | German terms | `po/de.po` | `Feder4Mac/Localizable.xcstrings` | taken over, Mac-only texts added |
 
 When any of this changes in Feder, it should be updated here as well, and the other way round.
 
-**Mermaid diagrams** exist in both apps (Feder 1.2.0, Feder4Mac 1.1.0). Feder for Linux additionally has a diagram button (Ctrl+Shift+M), pandoc's `{.mermaid}` syntax and uses Mermaid 12.4.1; Feder4Mac uses 11.17.2. `preview.css` stays untouched; the diagram styles are in `preview-mac.css`.
+| Mermaid | `data/mermaid/` | `Feder4Mac/Resources/mermaid.min.js` | the same file (12.4.1), same pie colours |
+
+Feder4Mac 1.3.0 has the features of Feder 1.3.0. Where macOS already does something itself, Feder4Mac uses that instead of rebuilding it: **Open Recent**, **automatic saving** and **reopening the last documents** come from macOS (Feder4Mac adds the cursor position); the **language** is set per app in System Settings, so the Settings window only points there. `preview.css` stays untouched; the diagram styles are in `preview-mac.css`.
 
 ## Project structure
 
@@ -252,7 +257,8 @@ Feder4Mac/
 │   ├── Editor/                   # text view, highlighting, formatting, focus, Hemingway
 │   ├── Preview/                  # Markdown → HTML, preview, local images
 │   ├── Export/                   # PDF, HTML, pandoc, export panel
-│   ├── Resources/                # preview.css, introduction texts, mermaid.min.js
+│   ├── Settings/                 # settings window (writing goal)
+│   ├── Resources/                # preview.css, introduction texts, Mermaid, credits
 │   ├── Localizable.xcstrings     # translations
 │   └── Assets.xcassets           # app icon, accent colour
 ├── design/AppIcon.svg            # source of the app icon
@@ -275,4 +281,4 @@ Feder4Mac/
 
 [MIT](LICENSE) © 2026 netlusche
 
-Feder4Mac includes [Mermaid](https://mermaid.js.org) 11.17.2 (`Feder4Mac/Resources/mermaid.min.js`), MIT License, © 2014–2022 Knut Sveidqvist.
+Feder4Mac includes [Mermaid](https://mermaid.js.org) 12.4.1 (`Feder4Mac/Resources/mermaid.min.js`, license and third-party notices next to it), MIT License, © 2014–2022 Knut Sveidqvist. It is also named in **Feder4Mac → About Feder4Mac**.

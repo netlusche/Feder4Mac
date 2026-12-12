@@ -96,6 +96,8 @@ private struct FormatMenuItems: View {
                     .keyboardShortcut("t", modifiers: [.command, .shift])
                 Button("Code Block") { editor?.codeBlock() }
                     .keyboardShortcut("c", modifiers: [.command, .option])
+                Button("Diagram (Mermaid)") { editor?.diagram() }
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
             }
         }
         .disabled(editor == nil || editor?.viewMode == .preview)

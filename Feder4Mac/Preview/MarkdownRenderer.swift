@@ -31,6 +31,6 @@ enum MarkdownRenderer {
             return ""
         }
         defer { free(html) }
-        return String(cString: html)
+        return Mermaid.normalizingPandocSyntax(String(cString: html))
     }
 }

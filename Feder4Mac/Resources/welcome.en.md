@@ -28,12 +28,17 @@ Lists continue automatically when you press Enter:
 
 ## Diagrams
 
-Code blocks marked `mermaid` become diagrams, in the preview and in every export:
+Feder draws **Mermaid** diagrams right in the preview. Write a code block with the language `mermaid`, or press the diagram button at the bottom left:
 
 ```mermaid
 flowchart LR
-  Idea --> Draft --> Text
+    A[Idea] --> B{Worth it?}
+    B -->|Yes| C[Write]
+    B -->|No| D[Coffee]
+    D --> B
 ```
+
+Flowcharts, sequence, Gantt and pie charts, mind maps and more all work, offline. Exports contain the finished diagrams, in Word and LibreOffice as images.
 
 You can open this introduction again at any time from the **Help** menu under **Show Introduction**.
 
