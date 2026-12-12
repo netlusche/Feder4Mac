@@ -137,7 +137,7 @@ Feder4Mac ist signiert, aber nicht von Apple notarisiert, denn dafür wäre ein 
 **Alternative im Terminal**, wenn du weißt, was du tust: Entferne die Markierung „aus dem Internet geladen“, **bevor** du die DMG öffnest:
 
 ```bash
-xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.0.1.dmg
+xattr -d com.apple.quarantine ~/Downloads/Feder4Mac-1.3.0.dmg
 ```
 
 Danach prüft Gatekeeper die App nicht, und Feder4Mac startet ohne Rückfrage. Hast du Feder4Mac vorher schon einmal gestartet, hilft der Befehl allein nicht mehr; geh dann wie unter „Wenn Feder4Mac nur im Dock hüpft“ vor.
@@ -171,8 +171,8 @@ Das Ergebnis liegt in `dist/`. Signiert wird lokal („Sign to Run Locally“), 
 
 ## Aktualisieren und Deinstallieren
 
-- **Aktualisieren:** neue DMG laden und Feder4Mac in **Programme** ersetzen. Beim ersten Start fragt Gatekeeper eventuell erneut.
-- **Deinstallieren:** Feder4Mac aus **Programme** in den Papierkorb legen. Die Einstellungen (Ansicht, Schriftgröße, letztes Exportformat) entfernst du so:
+- **Aktualisieren:** neue DMG laden und Feder4Mac in **Programme** ersetzen. Weil die App nicht notarisiert ist, behandelt macOS jede neue Version wie einen neuen Download: Beim ersten Start gehst du die Schritte unter [Gatekeeper](#erster-start-gatekeeper) noch einmal durch (**Trotzdem öffnen** unter Datenschutz & Sicherheit). Hüpft Feder4Mac nach einem Update nur im Dock, beende es sofort und **starte den Mac neu**; macOS wartet dann auf eine Freigabe, die nicht mehr angezeigt wird, und erst ein Neustart löst das. Die Quarantäne zu entfernen oder neu zu installieren hilft in dem Fall nicht.
+- **Deinstallieren:** Feder4Mac aus **Programme** in den Papierkorb legen. Die Einstellungen (Ansicht, Schriftgröße, letztes Exportformat, Schreibziel, Cursorpositionen) entfernst du so:
 
   ```bash
   defaults delete io.github.netlusche.Feder4Mac
