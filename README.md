@@ -235,7 +235,7 @@ Feder4Mac and Feder share no code, but they share this content:
 
 When any of this changes in Feder, it should be updated here as well, and the other way round.
 
-**Mermaid diagrams** (1.1.0) are the first feature Feder for Linux does not have yet. `preview.css` stays untouched; the diagram styles are in `preview-mac.css`.
+**Mermaid diagrams** exist in both apps (Feder 1.2.0, Feder4Mac 1.1.0). Feder for Linux additionally has a diagram button (Ctrl+Shift+M), pandoc's `{.mermaid}` syntax and uses Mermaid 12.4.1; Feder4Mac uses 11.17.2. `preview.css` stays untouched; the diagram styles are in `preview-mac.css`.
 
 ## Project structure
 
