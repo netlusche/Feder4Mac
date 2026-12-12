@@ -47,6 +47,7 @@ Feder4Mac is the Mac version of [Feder](https://github.com/netlusche/Feder), the
 - [Keeping in sync with Feder (Linux)](#keeping-in-sync-with-feder-linux)
 - [Project structure](#project-structure)
 - [Known limitations](#known-limitations)
+- [Roadmap](#roadmap)
 - [License](#license)
 
 ## Features
@@ -234,6 +235,7 @@ Feder4Mac and Feder share no code, but they share this content:
 | Preview style | `data/preview.css` | `Feder4Mac/Resources/preview.css` | identical copy, plus `preview-mac.css` (code font, diagrams) |
 | Introduction | `data/welcome.de.md`, `welcome.en.md` | `Feder4Mac/Resources/welcome.*.md` | taken over word for word; only the shortcuts (⌘ instead of Ctrl, ⌃⌘F instead of F11) and “Help menu” instead of “main menu” are adapted |
 | App icon | `io.github.netlusche.Feder.svg` | `design/AppIcon.svg` | same motif, the paper is the macOS tile |
+| Roadmap | `ROADMAP.md` | `ROADMAP.md` | same versions and plan, with what each point needs on the Mac |
 | German terms | `po/de.po` | `Feder4Mac/Localizable.xcstrings` | taken over, Mac-only texts added |
 
 When any of this changes in Feder, it should be updated here as well, and the other way round.
@@ -276,6 +278,12 @@ Feder4Mac/
 - **Page breaks in the PDF:** a heading can end up alone at the bottom of a page, because WebKit does not reliably honour “no break after headings”. The same happens on Linux.
 - **Two Markdown dialects:** the preview follows CommonMark/GitHub (cmark-gfm), Word and OpenDocument are made with pandoc’s own Markdown. In edge cases, such as a list right after a paragraph without a blank line, the results can look slightly different.
 - **“Edited” after undoing everything:** if you undo all changes, the window still shows “Edited” and asks when you close it.
+
+## Roadmap
+
+Coming next, in step with Feder for Linux: larger headings and Markdown characters that disappear in focus and Hemingway mode (1.4.0), an outline (1.5.0), spell checking and custom templates for Word and ODT (1.6.0).
+
+The detailed plan, with status and open questions, is in [ROADMAP.md](ROADMAP.md). Suggestions are welcome as an [issue](https://github.com/netlusche/Feder4Mac/issues).
 
 ## License
 
